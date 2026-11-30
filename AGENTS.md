@@ -35,8 +35,8 @@ Do not duplicate child repo guidance here. Route to local docs and source code:
     `repos/`/`worktrees/` content never marks it dirty.
 - **Waiting-on rundowns**: for "what balls are in my court?", "what balls are in
   `<name>`'s court?", or any question about what is waiting on a person, invoke
-  the [`balls`](repos/wstack/skills/balls/SKILL.md) skill from `wstack` rather
-  than searching GitHub by hand.
+  the [`waiting-on`](repos/wstack/skills/waiting-on/SKILL.md) skill from
+  `wstack` rather than searching GitHub by hand.
 - **Wiki toolchain**: For wiki CLI usage, validation, and maintenance, see
   [`repos/wiki/skills/wiki/SKILL.md`](repos/wiki/skills/wiki/SKILL.md) and
   [`wiki`](repos/wiki).
@@ -110,8 +110,9 @@ answers:
    product, and not coupled to this harness. Their main copies live in
    [`wstack`](https://github.com/wazootech/wstack) at
    `skills/<name>/SKILL.md`, like
-   [`balls`](repos/wstack/skills/balls/SKILL.md), work in any agent, and install
-   via `npx skills add wazootech/wstack`. Keep no second copy elsewhere.
+   [`waiting-on`](repos/wstack/skills/waiting-on/SKILL.md), work in any agent,
+   and install via `npx skills add wazootech/wstack`. Keep no second copy
+   elsewhere.
 3. **Packaged product skills** — built for anyone, shipped inside product repos
    at `repos/<product>/skills/<skill>/SKILL.md` and installed via
    `npx skills add <owner>/<repo>@<skill>`. Bare names; origin rides the install
