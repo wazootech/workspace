@@ -33,7 +33,8 @@ bun run workspace:update
 ```
 
 `wspace init` scaffolds a brand-new workspace in an empty directory;
-`workspace:install` clones the repositories listed in `workspace.json`.
+`workspace:install` clones the repositories listed in `workspace.json`. Some of them are private, so without organization access the install is
+partial.
 
 ## Security
 
