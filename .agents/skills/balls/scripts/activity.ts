@@ -8,6 +8,8 @@ export interface Activity {
   createdAt: string;
   state?: string;
   thumbs?: Thumbs;
+  /** The head a review or thread comment was made on. */
+  commit?: string;
 }
 
 // An unsent draft is visible to its author only, and answers nobody. A message
@@ -21,6 +23,7 @@ function sent(nodes: (CommentNode | ReviewNode)[]): Activity[] {
       createdAt: n.submittedAt ?? n.publishedAt ?? n.createdAt,
       state: n.state,
       thumbs: n.thumbs,
+      commit: n.commit?.oid ?? n.pullRequestReview?.commit?.oid,
     }));
 }
 
@@ -48,14 +51,19 @@ function conversation(item: Item): Activity[] {
 }
 
 function threads(item: Item) {
-  return (item.reviewThreads?.nodes ?? []).map((t) => ({
-    isResolved: t.isResolved,
-    comments: sent(t.comments.nodes),
-  }));
+  return (item.reviewThreads?.nodes ?? []).map((t) => {
+    // The query fetches reactions for the last comment only.
+    const thumbs = t.tail?.nodes[0]?.thumbs;
+    const last = t.comments.nodes.length - 1;
+    const nodes = t.comments.nodes.map((c, i) =>
+      i === last ? { thumbs, ...c } : c,
+    );
+    return { isResolved: t.isResolved, comments: sent(nodes) };
+  });
 }
 
 /** Everything this user did that the query returned, whatever it says. */
-function actionsBy(item: Item, user: string): Activity[] {
+export function actionsBy(item: Item, user: string): Activity[] {
   return [
     ...conversation(item),
     ...verdicts(item),
@@ -72,7 +80,9 @@ export function involved(item: Item, user: string, asked: boolean): boolean {
     item.assignees.nodes.some((a) => a.login === user) ||
     asked ||
     actionsBy(item, user).length > 0 ||
-    [item.title, ...said.map((a) => a.body)].some((t) => mentions(t, user))
+    [item.title, item.body ?? "", ...said.map((a) => a.body)].some((t) =>
+      mentions(t, user),
+    )
   );
 }
 

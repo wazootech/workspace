@@ -5,7 +5,8 @@ function tier(ball: Ball): number {
   const moves: Move[] = [ball.move, ...ball.secondary];
   if (moves.includes("Merge")) return 0; // ready to merge
   if (moves.includes("Reply") || moves.includes("Review")) return 1; // waiting
-  return 2; // everything else, including plain assignments
+  if (moves.includes("Fix")) return 2;
+  return 3; // nothing but an assignment
 }
 
 /** Tier first, then the longest wait. */
