@@ -14,6 +14,10 @@ export interface CommentNode {
   author: Actor | null;
   body: string;
   createdAt: string;
+  /** Review thread comments only. */
+  state?: string;
+  publishedAt?: string | null;
+  submittedAt?: string | null;
   thumbs?: Thumbs;
 }
 
@@ -22,6 +26,8 @@ export interface ReviewNode {
   body: string;
   state: string;
   createdAt: string;
+  publishedAt?: string | null;
+  submittedAt?: string | null;
   thumbs?: Thumbs;
 }
 
@@ -50,6 +56,7 @@ export interface Item {
   assignees: { nodes: { login: string }[] };
   comments: { nodes: CommentNode[] };
   reviews?: { nodes: ReviewNode[] };
+  latestOpinionatedReviews?: { nodes: ReviewNode[] };
   reviewRequests?: { nodes: ReviewRequestNode[] };
   reviewThreads?: { nodes: ReviewThreadNode[] };
   statusCheckRollup?: { state: string } | null;

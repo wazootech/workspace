@@ -1,13 +1,5 @@
-/** Content filters and involvement checks shared by the classifier. */
-import type { CommentNode, Item, Thumbs } from "./types.ts";
-
-export interface Activity {
-  author: string;
-  body: string;
-  createdAt: string;
-  state?: string;
-  thumbs?: Thumbs;
-}
+/** Content filters: what a message says, whoever sent it. */
+import type { Item, Thumbs } from "./types.ts";
 
 // Filters read message content, not account names: an agent can post a real ask
 // and a human can post a CI status line. Short automated chatter is noise;
@@ -25,9 +17,19 @@ export function isNoise(body: string): boolean {
   );
 }
 
+/**
+ * An at-mention of exactly this login, in any casing. A longer login
+ * (`user-x`), a team (`user/team`), and an email address do not count.
+ */
+export function mentions(text: string, user: string): boolean {
+  // Logins are letters, digits, and hyphens; `[bot]` suffixes need escaping.
+  const login = user.replace(/[[\]]/g, "\\$&");
+  return new RegExp(`(?<![\\w@/.-])@${login}(?![\\w/[-])`, "i").test(text);
+}
+
 export function needsReply(body: string, user: string): boolean {
   const text = body.replace(/https?:\/\/\S+/g, " ");
-  return text.includes("?") || text.includes(`@${user}`) || ASK.test(text);
+  return text.includes("?") || mentions(text, user) || ASK.test(text);
 }
 
 /** A thumbs-up from the user on a message acknowledges that message only. */
@@ -40,65 +42,4 @@ export function requestedBy(item: Item, user: string): boolean {
   return (item.reviewRequests?.nodes ?? []).some(
     (r) => r.requestedReviewer?.login === user,
   );
-}
-
-export function collect(item: Item): Activity[] {
-  const comments: CommentNode[] = item.comments?.nodes ?? [];
-  const reviews = item.reviews?.nodes ?? [];
-  return [
-    ...comments
-      .filter((c) => !isNoise(c.body))
-      .map((c) => ({
-        author: c.author?.login ?? "unknown",
-        body: c.body,
-        createdAt: c.createdAt,
-        thumbs: c.thumbs,
-      })),
-    ...reviews
-      .filter((r) => !isNoise(r.body) && r.state !== "APPROVED")
-      .map((r) => ({
-        author: r.author?.login ?? "unknown",
-        body: r.body,
-        createdAt: r.createdAt,
-        state: r.state,
-        thumbs: r.thumbs,
-      })),
-  ];
-}
-
-export function involved(
-  item: Item,
-  acts: Activity[],
-  user: string,
-  asked: boolean,
-) {
-  const texts = [item.title, ...acts.map((a) => a.body)];
-  return (
-    item.author?.login === user ||
-    item.assignees.nodes.some((a) => a.login === user) ||
-    asked ||
-    acts.some((a) => a.author === user) ||
-    texts.some((t) => t.includes(`@${user}`))
-  );
-}
-
-export function needsThreadReply(
-  item: Item,
-  user: string,
-  asked: boolean,
-): boolean {
-  const threads = item.reviewThreads?.nodes ?? [];
-  return threads.some((t) => {
-    const comments = t.comments.nodes;
-    const tail = comments.at(-1);
-    return (
-      !t.isResolved &&
-      tail !== undefined &&
-      tail.author?.login !== user &&
-      !acknowledged(tail.thumbs, user) &&
-      (comments.some((c) => c.author?.login === user) ||
-        item.author?.login === user ||
-        asked)
-    );
-  });
 }

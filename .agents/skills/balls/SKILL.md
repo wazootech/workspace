@@ -47,12 +47,12 @@ bun run balls:collect --user octocat
 It pages up to 1000 results per search (10 pages of 100) and reports truncation.
 Every item is classified by the mechanical table:
 
-| Move   | Signal                                                                                                                                                          |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fix    | Assigned to the user; they requested changes; their PR has requested changes, failing required checks, or a conflict                                            |
-| Reply  | They are involved (authored, assigned, commented, reviewed, or @mentioned) and someone else commented or reviewed last; unresolved thread they joined or opened |
-| Review | A review is requested from them (including a team they belong to)                                                                                               |
-| Merge  | Their PR is approved, green, unconflicted, with no changes requested                                                                                            |
+| Move   | Signal                                                                                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fix    | Assigned to the user; their change request still stands; their PR has a standing change request, failing required checks, or a conflict                                        |
+| Reply  | They are involved (authored, assigned, commented, reviewed, or @mentioned) and someone else asked something they have not answered; an unanswered thread they joined or opened |
+| Review | A review is requested from them (including a team they belong to)                                                                                                              |
+| Merge  | Their PR is approved, green, unconflicted, with no standing change request                                                                                                     |
 
 Precedence is **Fix > Reply > Review > Merge**; secondary moves are listed.
 Closed, merged, archived, and draft pull requests are skipped. Content-based bot
@@ -61,11 +61,22 @@ reply on a thread they own still counts. A 👍 from the user on the newest
 comment or review, or on a review thread's last comment, acknowledges it and
 clears that Reply only. Agent-signed comments count as human.
 
+- **Standing verdicts.** Each reviewer's latest approval or change request
+  counts, however old. A later approval replaces a change request, a comment
+  review does not, and a dismissal removes it.
+- **Answers.** Anything the user does after an ask (a comment, review, approval,
+  or thread reply) answers it, whatever it says. A review thread is answered in
+  that thread, or by a later comment, verdict, or review with text; replying in
+  one thread leaves the others open.
+- **Mentions** match the whole login in any casing; a longer login or a team
+  mention does not count.
+
 The JSON has `user` (whose court), `viewer` (who is authenticated), `scope`,
 `searches`, and `meta` (`pages`, `truncated`, `scanned`, `skipped`, `counts`)
 alongside `balls`. Each ball carries `key`, `move`, `secondary`, `title`, `url`,
 `repo`, `number`, `who`, `since`, and `evidence`; see `scripts/types.ts` for the
-full shape.
+full shape. `who` and `since` name the open ask, else the newest news the user
+has not answered, else a verdict still standing on their PR.
 
 ## Judge
 
@@ -97,8 +108,8 @@ read. Work in repositories outside that access is invisible.
   OpenCode/Codex share one source of truth. Fresh Windows clones need
   `core.symlinks=true` (or Developer Mode) for the symlink to materialize.
 - Script map: `args.ts` (command line), `collect.ts` (search and shortlist),
-  `detail.ts` (whole thread), `classify.ts` and `signals.ts` (rules), `order.ts`
-  (shortlist order), `gh.ts` and `query.ts` (GitHub access), `types.ts` (JSON
-  shapes), `*_test.ts` (unit tests).
+  `detail.ts` (whole thread), `classify.ts`, `activity.ts`, and `signals.ts`
+  (rules), `order.ts` (shortlist order), `gh.ts` and `query.ts` (GitHub access),
+  `types.ts` (JSON shapes), `*_test.ts` and `test_builders.ts` (unit tests).
 - The scripts are Node-compatible TypeScript; test them with
   `bun run balls:test`.

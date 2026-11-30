@@ -42,7 +42,14 @@ query Balls($search: String!, $after: String) {
         }
         statusCheckRollup { state }
         reviews(last: 5) {
-          nodes { author { login __typename } body state createdAt ${THUMBS} }
+          nodes {
+            author { login __typename }
+            body state createdAt submittedAt
+            ${THUMBS}
+          }
+        }
+        latestOpinionatedReviews(first: 50) {
+          nodes { author { login __typename } body state createdAt submittedAt }
         }
         comments(last: 5) {
           nodes {
@@ -55,7 +62,11 @@ query Balls($search: String!, $after: String) {
           nodes {
             isResolved
             comments(last: 5) {
-              nodes { author { login __typename } body createdAt ${THUMBS} }
+              nodes {
+                author { login __typename }
+                body state createdAt publishedAt
+                ${THUMBS}
+              }
             }
           }
         }
