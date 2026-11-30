@@ -36,7 +36,8 @@ Do not duplicate child repo guidance here. Route to local docs and source code:
 - **Waiting-on rundowns**: for "what balls are in my court?", "what balls are in
   `<name>`'s court?", or any question about what is waiting on a person, invoke
   the [`waiting-on`](repos/wstack/skills/waiting-on/SKILL.md) skill from
-  `wstack` rather than searching GitHub by hand.
+  `wstack` rather than searching GitHub by hand. Pass `wazootech` as its scope
+  unless the question reaches beyond Wazoo.
 - **Wiki toolchain**: For wiki CLI usage, validation, and maintenance, see
   [`repos/wiki/skills/wiki/SKILL.md`](repos/wiki/skills/wiki/SKILL.md) and
   [`wiki`](repos/wiki).
