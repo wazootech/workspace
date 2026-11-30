@@ -95,7 +95,7 @@ issue is ready to close.
 
 ### Agent-file classes
 
-Agent-facing files across the family fall under one membership test with three
+Agent-facing files across the family fall under one membership test with four
 answers:
 
 1. **Workspace-development skills** — developed here, for here. They live in
@@ -106,13 +106,18 @@ answers:
    symlink to the canonical directory, so there is one source of truth. Fresh
    Windows clones need `core.symlinks=true` (or Developer Mode) for that link to
    materialize.
-2. **Packaged product skills** — built for anyone, shipped inside product repos
+2. **Shared how-we-build skills** — reusable across repositories, not about one
+   product, and not coupled to this harness. Their main copies live in
+   [`wstack`](https://github.com/wazootech/wstack) at
+   `skills/<name>/SKILL.md`, work in any agent, and install via
+   `npx skills add wazootech/wstack`. Keep no second copy elsewhere.
+3. **Packaged product skills** — built for anyone, shipped inside product repos
    at `repos/<product>/skills/<skill>/SKILL.md` and installed via
    `npx skills add <owner>/<repo>@<skill>`. Bare names; origin rides the install
    slug. The 2026-08 collision survey found zero conflicts, but origin is not
    machine-detectable post-install, so residual naming risk stays documented,
    not eliminated.
-3. **External forks and vendored copies** — someone else's; excluded from this
+4. **External forks and vendored copies** — someone else's; excluded from this
    taxonomy entirely (e.g. the memorybench fork, factory-vendored Neon skills).
    Never edit or grade them as if first-party.
 
