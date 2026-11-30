@@ -10,8 +10,6 @@
     "workspace:update": "bun node_modules/@wazoo/workspace/src/cli.js update",
     "workspace:validate": "bun node_modules/@wazoo/workspace/src/cli.js validate",
     "workspace:bootstrap": "bun run workspace:install",
-    "balls:collect": "bun .agents/skills/balls/scripts/collect.ts",
-    "balls:test": "bun test ./.agents/skills/balls/scripts",
     "board:audit": "bun .agents/skills/board/scripts/audit.ts",
     "board:edit": "bun .agents/skills/board/scripts/edit.ts",
     "board:test": "bun test ./.agents/skills/board/scripts",
@@ -19,7 +17,7 @@
     "fmt:check": "bun fmt --no-script --check",
     "lint": "oxlint --deny-warnings .agents",
     "check": "bun check --no-script",
-    "test": "bun run balls:test && bun run board:test",
+    "test": "bun run board:test",
     "ci": "bun run fmt:check && bun run lint && bun run check && bun run workspace:validate && bun run test"
   },
   "devDependencies": {
