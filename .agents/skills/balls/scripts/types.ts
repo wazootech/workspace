@@ -10,6 +10,10 @@ export interface Thumbs {
   nodes: { user: { login: string } | null }[];
 }
 
+export interface Commit {
+  oid: string;
+}
+
 export interface CommentNode {
   author: Actor | null;
   body: string;
@@ -18,6 +22,9 @@ export interface CommentNode {
   state?: string;
   publishedAt?: string | null;
   submittedAt?: string | null;
+  /** Thread comments: the review they were sent in, for its head. */
+  pullRequestReview?: { commit: Commit | null } | null;
+  commit?: undefined;
   thumbs?: Thumbs;
 }
 
@@ -28,6 +35,8 @@ export interface ReviewNode {
   createdAt: string;
   publishedAt?: string | null;
   submittedAt?: string | null;
+  commit?: Commit | null;
+  pullRequestReview?: undefined;
   thumbs?: Thumbs;
 }
 
@@ -38,12 +47,22 @@ export interface ReviewRequestNode {
 export interface ReviewThreadNode {
   isResolved: boolean;
   comments: { nodes: CommentNode[] };
+  /** The last comment again, with its reactions. */
+  tail?: { nodes: { thumbs?: Thumbs }[] };
+}
+
+export interface RequestEvent {
+  createdAt: string;
+  requestedReviewer: { login?: string } | null;
 }
 
 export interface Item {
   __typename: "Issue" | "PullRequest";
   number: number;
   title: string;
+  /** The description, and the thumbs-up reactions on it. */
+  body?: string;
+  thumbs?: Thumbs;
   url: string;
   createdAt: string;
   updatedAt: string;
@@ -60,6 +79,11 @@ export interface Item {
   reviewRequests?: { nodes: ReviewRequestNode[] };
   reviewThreads?: { nodes: ReviewThreadNode[] };
   statusCheckRollup?: { state: string } | null;
+  headRefOid?: string;
+  /** The head commit only. */
+  commits?: { nodes: { commit: { committedDate: string } }[] };
+  /** Review request events, oldest first. */
+  requests?: { nodes: RequestEvent[] };
 }
 
 export interface SearchPage {
@@ -67,10 +91,10 @@ export interface SearchPage {
   pageInfo: { hasNextPage: boolean; endCursor: string | null };
 }
 
-export type Move = "Fix" | "Reply" | "Review" | "Merge";
+export type Move = "Fix" | "Reply" | "Review" | "Merge" | "Assigned";
 
 /** Single source of truth for precedence and counts; mirrored in SKILL.md. */
-export const MOVES: Move[] = ["Fix", "Reply", "Review", "Merge"];
+export const MOVES: Move[] = ["Fix", "Reply", "Review", "Merge", "Assigned"];
 
 export interface Ball {
   key: string;

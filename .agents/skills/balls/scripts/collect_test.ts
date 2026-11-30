@@ -40,12 +40,12 @@ test("noise is filtered by content, not by account", () => {
   strictEqual(isNoise("Can you take a look at this?"), false);
 });
 
-test("an assigned issue is Fix", () => {
+test("an assigned issue is Assigned, not Fix", () => {
   const result = classify(
     item({ assignees: { nodes: [{ login: VIEWER }] } }),
     VIEWER,
   );
-  strictEqual(result?.move, "Fix");
+  strictEqual(result?.move, "Assigned");
 });
 
 test("a review request is Review", () => {
@@ -77,7 +77,7 @@ test("the same thread reads differently from each court", () => {
   });
   strictEqual(classify(thread, VIEWER)?.move, "Reply");
   const theirs = classify(thread, "teammate");
-  strictEqual(theirs?.move, "Fix");
+  strictEqual(theirs?.move, "Assigned");
   deepStrictEqual(theirs?.secondary, []);
 });
 
@@ -137,7 +137,7 @@ test("a thumbs-up on the last comment clears Reply, not other moves", () => {
     assignees: { nodes: [{ login: VIEWER }] },
     comments: { nodes: [comment("someone", "Need a decision here", true)] },
   });
-  strictEqual(classify(reacted, VIEWER)?.move, "Fix");
+  strictEqual(classify(reacted, VIEWER)?.move, "Assigned");
 
   const quiet = item({
     author: { login: VIEWER, __typename: "User" },

@@ -92,7 +92,7 @@ test("an answered ask no longer dates or names another move", () => {
     comments: said(ask, comment(ME, "Deployed, fixed.", 3)),
   });
   const ball = classify(item, ME);
-  strictEqual(ball?.move, "Fix");
+  strictEqual(ball?.move, "Assigned");
   strictEqual(ball.secondary.length, 0);
   strictEqual(ball.who, "assignment");
   strictEqual(ball.evidence, "");

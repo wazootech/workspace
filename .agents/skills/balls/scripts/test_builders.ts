@@ -1,4 +1,5 @@
 /** Made-up pull requests shared by the classifier tests. */
+import { classify } from "./classify.ts";
 import type { Item, ReviewNode } from "./types.ts";
 
 export const ME = "pat";
@@ -42,6 +43,41 @@ export function pr(patch: Partial<Item> = {}): Item {
 
 export const mine = (patch: Partial<Item> = {}): Item =>
   pr({ author: person(ME), ...patch });
+
+export const moves = (item: Item, user = ME, searchRequested = false) => {
+  const ball = classify(item, user, searchRequested);
+  return ball ? [ball.move, ...ball.secondary] : [];
+};
+
+export const assignedTo = (...logins: string[]) => ({
+  nodes: logins.map((login) => ({ login })),
+});
+
+/** The head commit, and the day its commit is dated. */
+export const head = (oid: string, d: number) => ({
+  headRefOid: oid,
+  commits: { nodes: [{ commit: { committedDate: day(d) } }] },
+});
+
+/** A review made while `oid` was the head. */
+export const reviewOn = (oid: string, node: ReviewNode): ReviewNode => ({
+  ...node,
+  commit: { oid },
+});
+
+/** A thread comment sent while `oid` was the head. */
+export const noteOn = (oid: string, node: ReturnType<typeof comment>) => ({
+  ...node,
+  pullRequestReview: { commit: { oid } },
+});
+
+/** A review currently requested from this person, last asked on day `d`. */
+export const requestOf = (login: string, d: number) => ({
+  reviewRequests: { nodes: [{ requestedReviewer: { login } }] },
+  requests: {
+    nodes: [{ createdAt: day(d), requestedReviewer: { login } }],
+  },
+});
 
 export const said = (...nodes: ReturnType<typeof comment>[]) => ({ nodes });
 export const reviewed = (...nodes: ReviewNode[]) => ({ nodes });
