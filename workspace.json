@@ -38,6 +38,7 @@
     "worlds-postgres",
     "worlds-sqlite",
     "workspace-cli",
+    "wstack",
     "stream",
     "sparql-engine",
     "reasoner",
