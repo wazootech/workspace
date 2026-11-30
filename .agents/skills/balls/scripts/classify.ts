@@ -1,12 +1,12 @@
 /** Mechanical pass over the issue table. The model does the final judgment. */
 import {
-  acknowledged,
-  collect,
   involved,
-  needsReply,
-  needsThreadReply,
-  requestedBy,
-} from "./signals.ts";
+  newestFirst,
+  threadAsks,
+  unanswered,
+  verdicts,
+} from "./activity.ts";
+import { acknowledged, needsReply, requestedBy } from "./signals.ts";
 import { MOVES } from "./types.ts";
 import type { Ball, Item } from "./types.ts";
 
@@ -27,26 +27,21 @@ export function classify(
     return null;
   }
   const asked = searchRequested || requestedBy(item, user);
-  const acts = collect(item);
-  if (!involved(item, acts, user, asked)) return null;
-  const ordered = [...acts].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  );
-  const newest = ordered[0];
-  const last = ordered.find((a) => a.author !== user);
+  if (!involved(item, user, asked)) return null;
+  const open = unanswered(item, user);
+  // Only the newest message counts: a thumbs-up on it clears the older ones.
+  const newest = open[0];
+  const standing = newestFirst(verdicts(item));
+  const others = standing.filter((v) => v.author !== user);
 
   const isPr = item.__typename === "PullRequest";
-  const reviews = item.reviews?.nodes ?? [];
   const assigned = item.assignees.nodes.some((a) => a.login === user);
-  const changes = reviews.some(
-    (r) => r.author?.login !== user && r.state === "CHANGES_REQUESTED",
+  const blocker = others.find((v) => v.state === "CHANGES_REQUESTED");
+  const changes = blocker !== undefined;
+  const theirChanges = standing.some(
+    (v) => v.author === user && v.state === "CHANGES_REQUESTED",
   );
-  const theirChanges = reviews.some(
-    (r) => r.author?.login === user && r.state === "CHANGES_REQUESTED",
-  );
-  const approvals = reviews.some(
-    (r) => r.author?.login !== user && r.state === "APPROVED",
-  );
+  const approvals = others.some((v) => v.state === "APPROVED");
   const state = item.statusCheckRollup?.state ?? "";
   const failing = state === "FAILURE" || state === "ERROR";
   const conflict = item.mergeable === "CONFLICTING";
@@ -57,12 +52,14 @@ export function classify(
     assigned ||
     (isPr &&
       ((userAuthored && (changes || failing || conflict)) || theirChanges));
-  const lastAsks =
+  const lastAsk =
     newest !== undefined &&
-    newest.author !== user &&
     !acknowledged(newest.thumbs, user) &&
-    (newest.state === "CHANGES_REQUESTED" || needsReply(newest.body, user));
-  const reply = lastAsks || needsThreadReply(item, user, asked);
+    (newest.state === "CHANGES_REQUESTED" || needsReply(newest.body, user))
+      ? [newest]
+      : [];
+  const asks = newestFirst([...lastAsk, ...threadAsks(item, user, asked)]);
+  const reply = asks.length > 0;
   const review = isPr && asked && !userAuthored;
   const merge = isPr && userAuthored && approvals && !changes && green;
 
@@ -75,6 +72,12 @@ export function classify(
   );
   if (moves.length === 0) return null;
 
+  // An open ask, else other news, else a verdict still standing on their PR.
+  const waiting =
+    asks[0] ??
+    open.find((a) => !acknowledged(a.thumbs, user)) ??
+    (userAuthored ? (blocker ?? others[0]) : undefined);
+
   return {
     key: `${item.repository.nameWithOwner}#${item.number}`,
     kind: isPr ? "pr" : "issue",
@@ -85,9 +88,11 @@ export function classify(
     repo: item.repository.nameWithOwner,
     number: item.number,
     who:
-      last?.author ??
+      waiting?.author ??
       (assigned ? "assignment" : asked ? "review request" : user),
-    since: last?.createdAt ?? item.updatedAt,
-    evidence: (last?.body ?? "").replace(/\s+/g, " ").slice(0, EVIDENCE_CHARS),
+    since: waiting?.createdAt ?? item.updatedAt,
+    evidence: (waiting?.body ?? "")
+      .replace(/\s+/g, " ")
+      .slice(0, EVIDENCE_CHARS),
   };
 }

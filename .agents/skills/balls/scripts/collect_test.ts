@@ -228,7 +228,7 @@ test("an approved green PR authored by me is Merge", () => {
     author: { login: VIEWER, __typename: "User" },
     mergeable: "MERGEABLE",
     statusCheckRollup: { state: "SUCCESS" },
-    reviews: {
+    latestOpinionatedReviews: {
       nodes: [
         {
           author: { login: "reviewer", __typename: "User" },
