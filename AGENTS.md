@@ -265,6 +265,22 @@ packages, so a connection exists on paper, but it did not fire in that test.
 Publishing is an external, irreversible action; treat it as high-risk and
 confirm first unless the task explicitly includes publishing.
 
+### First publish on npm
+
+Packages are moving to npm
+([#85](https://github.com/wazootech/workspace/issues/85)). A workflow can only
+publish a package that already exists, so an npm org owner starts each one, in a
+real terminal because npm asks for a second factor:
+
+```sh
+bun run npm:first-publish <candidate.tgz>...
+```
+
+It publishes each `x.y.z-rc.n` file, then lets that repository's `publish.yml`
+publish from then on. Do this before merging the pull request that moves the
+package, and merge within 2 days, or npm drops the permission. `--dry-run` shows
+the commands.
+
 ### Code-health standards
 
 Every repo in this family follows these rules, and each repo's `AGENTS.md` links
