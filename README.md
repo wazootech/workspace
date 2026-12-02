@@ -8,19 +8,20 @@ The workspace root is the canonical checkout of this harness. Child repositories
 under `repos/` are independent project checkouts managed by the manifest.
 
 Workspace management tasks delegate to the published
-[`@wazoo/workspace`](https://jsr.io/@wazoo/workspace) package.
+[`@wazootech/workspace`](https://www.npmjs.com/package/@wazootech/workspace) package.
 
 ## Install
 
-### Package managers
+`bun install` is enough for the commands below. To use `wspace` anywhere, install
+it with one of these:
 
 ```sh
-# Deno (first-class JSR support)
-deno add jsr:@wazoo/workspace
-
-# Bun / npm / pnpm / Yarn (via JSR npm compatibility layer)
-npx jsr add @wazoo/workspace
+npm install -g @wazootech/workspace
+bun add -g @wazootech/workspace
+deno install -g -A --name wspace npm:@wazootech/workspace
 ```
+
+Use the full package name: `wspace` on npm is someone else's package.
 
 ## Commands
 
