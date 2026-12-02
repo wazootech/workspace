@@ -12,6 +12,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   type Candidate,
@@ -26,10 +27,28 @@ const NPM_WITH_TRUST = "npm@11.21.3";
 const dryRun = process.argv.includes("--dry-run");
 const files = process.argv.slice(2).filter((arg) => arg !== "--dry-run");
 
-function run(command: string, args: string[], cwd: string): boolean {
+async function ask(question: string): Promise<string> {
+  const terminal = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  const answer = await terminal.question(question);
+  terminal.close();
+  return answer.trim();
+}
+
+/** npm's approval link expires after about 5 minutes, so offer another try. */
+async function run(
+  command: string,
+  args: string[],
+  cwd: string,
+): Promise<boolean> {
   console.log(`\n> ${command} ${args.join(" ")}`);
   if (dryRun) return true;
-  return spawnSync(command, args, { cwd, stdio: "inherit" }).status === 0;
+  while (spawnSync(command, args, { cwd, stdio: "inherit" }).status !== 0) {
+    if (await ask("Enter to try again, or s to skip: ")) return false;
+  }
+  return true;
 }
 
 function readManifest(file: string): unknown {
@@ -49,12 +68,12 @@ async function publish(file: string, candidate: Candidate): Promise<void> {
   if (published) throw new Error(`${label} on npm is a different file`);
   const target = `./${basename(file)}`;
   const options = ["--access", "public", "--tag", "next"];
-  if (!run("npm", ["publish", target, ...options], dirname(file))) {
+  if (!(await run("npm", ["publish", target, ...options], dirname(file)))) {
     throw new Error(`${label} was not published`);
   }
 }
 
-function trust({ name, repository }: Candidate): boolean {
+function trust({ name, repository }: Candidate): Promise<boolean> {
   const target = ["--file", "publish.yml", "--repo", repository];
   const npm = ["--yes", NPM_WITH_TRUST, "trust", "github", name];
   const args = [...npm, ...target, "--allow-publish", "--yes"];
@@ -70,6 +89,12 @@ if (files.length === 0) {
 const batch = files
   .map((file) => resolve(file))
   .map((file) => ({ file, candidate: readCandidate(readManifest(file)) }));
+if (!dryRun) {
+  if (!process.stdin.isTTY) throw new Error("run this in a real terminal");
+  console.log("npm will ask you to approve in the browser. Packages:");
+  for (const { candidate } of batch) console.log(`  ${candidate.name}`);
+  await ask("Press Enter when you are ready. ");
+}
 for (const { file, candidate } of batch) await publish(file, candidate);
 
 console.log(
@@ -77,7 +102,7 @@ console.log(
 );
 const failed: string[] = [];
 for (const { candidate } of batch) {
-  if (!trust(candidate)) failed.push(candidate.name);
+  if (!(await trust(candidate))) failed.push(candidate.name);
   // npm asks for a pause between these calls.
   if (!dryRun) await sleep(2000);
 }
