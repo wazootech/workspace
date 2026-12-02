@@ -158,6 +158,14 @@ Known dependency edges in this family:
 
 - `worlds-api` / `wazoo-api` OpenAPI + contract changes → `worlds-client-ts` /
   `wazoo-client-ts` → `wazoo-console` / `wazoo-cli`.
+- `worlds-api` / `wazoo-api` → `wazoo-hermes`, the Hermes Agent plugin. Hermes
+  users get a new version only after a Hermes maintainer merges an update to
+  [our catalog entry](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/wazoo.yaml).
+  When you change a request the plugin sends, keep accepting the old form until
+  the catalog lists a plugin version that sends the new one. The plugin's
+  [`sync_openapi.py`](https://github.com/wazootech/wazoo-hermes/blob/main/tests/sync_openapi.py)
+  lists those operations. Skipping this broke plugin setup in November 2026
+  (wazootech/wazoo-hermes#6).
 - Clients are consumed as **published packages**. A merged client change is not
   available to downstream repos until it is published; a downstream typecheck
   can fail against a stale published version even when both PRs are correct.
