@@ -248,9 +248,14 @@ Pause and ask when an action is irreversible or high-risk:
 - Force-pushing or resetting a shared branch.
 - Spending money or touching secrets.
 
-### Publishing to JSR
+### Publishing
 
-Each family package publishes through its own `.github/workflows/publish.yml`:
+Packages are moving from JSR to npm as `@wazootech/*`, and
+[#85](https://github.com/wazootech/workspace/issues/85) lists which have moved. A
+moved package has no `jsr.json`: a new `version` in `package.json` on `main`
+publishes it to npm, and JSR gets no more versions.
+
+A package still on JSR publishes through its own `.github/workflows/publish.yml`:
 the runner syncs the OpenAPI snapshot, compares the manifest `version` (`jsr.json`, or `deno.json` in repos still
 on Deno) against
 the published JSR latest, skips cleanly when they already match, and fails
@@ -267,10 +272,8 @@ confirm first unless the task explicitly includes publishing.
 
 ### First publish on npm
 
-Packages are moving to npm
-([#85](https://github.com/wazootech/workspace/issues/85)). A workflow can only
-publish a package that already exists, so an npm org owner starts each one, in a
-real terminal because npm asks for a second factor:
+A workflow can only publish a package that already exists, so an npm org owner
+starts each one, in a real terminal because npm asks for a second factor:
 
 ```sh
 bun run npm:first-publish <candidate.tgz>...

@@ -5,10 +5,10 @@
   "description": "Wazoo workspace harness: manifest tasks and agent skills.",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "workspace:check": "bun node_modules/@wazoo/workspace/src/cli.js check",
-    "workspace:install": "bun node_modules/@wazoo/workspace/src/cli.js install",
-    "workspace:update": "bun node_modules/@wazoo/workspace/src/cli.js update",
-    "workspace:validate": "bun node_modules/@wazoo/workspace/src/cli.js validate",
+    "workspace:check": "wspace check",
+    "workspace:install": "wspace install",
+    "workspace:update": "wspace update",
+    "workspace:validate": "wspace validate",
     "workspace:bootstrap": "bun run workspace:install",
     "board:audit": "bun .agents/skills/board/scripts/audit.ts",
     "board:edit": "bun .agents/skills/board/scripts/edit.ts",
@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "@wazoo/workspace": "npm:@jsr/wazoo__workspace@0.8.1",
+    "@wazootech/workspace": "0.8.5",
     "oxlint": "1.95.0"
   }
 }
