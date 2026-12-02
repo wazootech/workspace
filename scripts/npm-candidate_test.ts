@@ -1,0 +1,50 @@
+import {
+  deepStrictEqual,
+  rejects,
+  strictEqual,
+  throws,
+} from "node:assert/strict";
+import { test } from "node:test";
+import {
+  integrity,
+  publishedIntegrity,
+  readCandidate,
+} from "./npm-candidate.ts";
+
+const manifest = {
+  name: "@wazootech/workspace",
+  version: "0.8.5-rc.0",
+  repository: { url: "git+https://github.com/wazootech/workspace-cli.git" },
+};
+const candidate = readCandidate(manifest);
+
+test("reads a release candidate", () => {
+  deepStrictEqual(candidate, {
+    name: "@wazootech/workspace",
+    version: "0.8.5-rc.0",
+    repository: "wazootech/workspace-cli",
+  });
+});
+
+test("refuses anything that is not our release candidate", () => {
+  const other = { url: "git+https://github.com/other/workspace-cli.git" };
+  for (const change of [
+    { name: "@wazoo/workspace" },
+    { version: "0.8.5" },
+    { repository: undefined },
+    { repository: other },
+  ]) {
+    throws(() => readCandidate({ ...manifest, ...change }));
+  }
+  throws(() => readCandidate(null));
+});
+
+test("tells published, missing and failing apart", async () => {
+  const answer = (status: number, body: unknown) => () =>
+    Promise.resolve(Response.json(body, { status }));
+  const dist = { integrity: integrity(new Uint8Array([1])) };
+  const published = await publishedIntegrity(candidate, answer(200, { dist }));
+  strictEqual(published, dist.integrity);
+  strictEqual(await publishedIntegrity(candidate, answer(404, {})), null);
+  await rejects(publishedIntegrity(candidate, answer(503, {})), /503/);
+});
