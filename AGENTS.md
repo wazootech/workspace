@@ -250,25 +250,19 @@ Pause and ask when an action is irreversible or high-risk:
 
 ### Publishing
 
-Packages are moving from JSR to npm as `@wazootech/*`, and
-[#85](https://github.com/wazootech/workspace/issues/85) lists which have moved. A
-moved package has no `jsr.json`: a new `version` in `package.json` on `main`
-publishes it to npm, and JSR gets no more versions.
+Packages are on npm as `@wazootech/*`. Merging a new `version` in `package.json`
+to `main` publishes it through that repository's `publish.yml`. A merge that
+leaves the version alone publishes nothing. There is no tag or GitHub release to
+make and no npm token to keep: npm trusts that workflow file by name, so don't
+rename it. `wiki` also releases to PyPI and GitHub from the same merge.
 
-A package still on JSR publishes through its own `.github/workflows/publish.yml`:
-the runner syncs the OpenAPI snapshot, compares the manifest `version` (`jsr.json`, or `deno.json` in repos still
-on Deno) against
-the published JSR latest, skips cleanly when they already match, and fails
-loudly when a bump still ends up "already published". The trigger differs per
-repo — `wazoo-client-ts` and `worlds-client-ts` fire on `release: published`,
-the rest on a push to `main`. For the two release-triggered repos, creating the
-GitHub release _is_ the publish step: a version bump merged to `main` on its own
-is not enough there (measured 2026-09-26 — `worlds-client-ts` 0.2.1 sat
-unpublished for 12+ minutes after the bump, then went out ~40s after the release
-was created). JSR's `meta.json` does list a `githubRepository` for these
-packages, so a connection exists on paper, but it did not fire in that test.
-Publishing is an external, irreversible action; treat it as high-risk and
-confirm first unless the task explicitly includes publishing.
+A published version can't be replaced, so treat a merge that changes the version
+as high-risk: confirm first unless the task explicitly includes publishing. Then
+check that the Publish run passed and npm has the version. If only its last job
+failed, re-run that job.
+
+JSR gets no more versions. [#85](https://github.com/wazootech/workspace/issues/85)
+tracks the apps that still install from it.
 
 ### First publish on npm
 
