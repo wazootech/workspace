@@ -261,8 +261,9 @@ as high-risk: confirm first unless the task explicitly includes publishing. Then
 check that the Publish run passed and npm has the version. If only its last job
 failed, re-run that job.
 
-JSR gets no more versions. [#85](https://github.com/wazootech/workspace/issues/85)
-tracks the apps that still install from it.
+The old packages on JSR are archived: their published versions still install, and
+they get no new ones. [#85](https://github.com/wazootech/workspace/issues/85) has
+the old and new names.
 
 ### First publish on npm
 
