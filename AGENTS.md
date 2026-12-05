@@ -289,6 +289,11 @@ review discipline.
   `main` and must pass. Strict typing is on. No `any` and no `@ts-ignore`: use
   `unknown` and narrow it, or `@ts-expect-error <reason>`. A lint disable needs
   a reason on the same line.
+- **Named types.** Import an existing named type when one fits. Otherwise
+  declare a named `interface` or `type`, with a comment on any field whose
+  meaning isn't obvious. An inline object type is only for a one-off that no
+  other code needs to name. Once its shape appears a second time, make it a
+  named type.
 - **File size.** At most 120 lines of code per file (300 for tests), counting
   neither blank, comment, nor import lines. Generated, vendored, schema,
   snapshot, and fixture files are exempt. The check (`code-health.yml`) fails
