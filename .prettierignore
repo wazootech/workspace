@@ -8,3 +8,7 @@ tmp/
 scratch/
 handoff.md
 bun.lock
+
+# Coherence specs and practices: indentation carries meaning bun fmt would change.
+*.spec.md
+*.practice.md
