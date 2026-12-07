@@ -23,9 +23,16 @@ deno install -g -A --name wspace npm:@wazootech/workspace
 
 Use the full package name: `wspace` on npm is someone else's package.
 
-On Windows, run `bun install --os '*'` instead. `@posthog/coherence`, whose hooks
-are in `.claude/settings.json`, lists only macOS and Linux, so a plain install
-skips it and its hooks do nothing.
+On Windows, run `bun install --os '*'` instead. `@posthog/coherence` lists only
+macOS and Linux, so a plain install skips it.
+
+Coherence checks the specs (`*.spec.md`) against the code. Nothing runs it on
+its own: no hooks, no CI job. Run it when a change touches what a spec covers:
+
+```sh
+bunx coherence spec --check
+bunx coherence run
+```
 
 ## Commands
 
