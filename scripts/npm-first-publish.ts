@@ -19,7 +19,7 @@ import {
   integrity,
   needsPublish,
   publishedIntegrity,
-  readCandidate,
+  readBatch,
 } from "./npm-candidate.ts";
 
 // `npm trust` needs npm 11.15 or newer, which may not be the installed one.
@@ -86,9 +86,10 @@ if (files.length === 0) {
 }
 
 // Read every file before publishing any, so a bad one stops the whole batch.
-const batch = files
-  .map((file) => resolve(file))
-  .map((file) => ({ file, candidate: readCandidate(readManifest(file)) }));
+const batch = readBatch(
+  files.map((file) => resolve(file)),
+  readManifest,
+);
 if (!dryRun) {
   if (!process.stdin.isTTY) throw new Error("run this in a real terminal");
   console.log("npm will ask you to approve in the browser. Packages:");
