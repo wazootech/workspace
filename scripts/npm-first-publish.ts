@@ -17,6 +17,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import {
   type Candidate,
   integrity,
+  needsPublish,
   publishedIntegrity,
   readCandidate,
 } from "./npm-candidate.ts";
@@ -61,11 +62,10 @@ function readManifest(file: string): unknown {
 async function publish(file: string, candidate: Candidate): Promise<void> {
   const label = `${candidate.name}@${candidate.version}`;
   const published = await publishedIntegrity(candidate);
-  if (published === integrity(readFileSync(file))) {
+  if (!needsPublish(label, integrity(readFileSync(file)), published)) {
     console.log(`${label} is already on npm.`);
     return;
   }
-  if (published) throw new Error(`${label} on npm is a different file`);
   const target = `./${basename(file)}`;
   const options = ["--access", "public", "--tag", "next"];
   if (!(await run("npm", ["publish", target, ...options], dirname(file)))) {

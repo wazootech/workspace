@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "concepts": [
+    {
+      "name": "board",
+      "definition": "The Wazoo Platform Big Picture GitHub Project board, whose item fields change only through bun run board:edit"
+    },
+    {
+      "name": "workspace",
+      "definition": "This harness repository, wazootech/workspace, which federates checkouts listed in workspace.json"
+    },
+    {
+      "name": "worktree",
+      "definition": "A raw Git worktree under worktrees/<repo>/<feature>, where all feature work happens instead of a managed checkout"
+    },
+    {
+      "name": "memory",
+      "definition": "wazootech/memory, the private company brain of record checked out at repos/memory (formerly wazoopedia)"
+    }
+  ]
+}

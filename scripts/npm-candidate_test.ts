@@ -7,6 +7,7 @@ import {
 import { test } from "node:test";
 import {
   integrity,
+  needsPublish,
   publishedIntegrity,
   readCandidate,
 } from "./npm-candidate.ts";
@@ -47,4 +48,12 @@ test("tells published, missing and failing apart", async () => {
   strictEqual(published, dist.integrity);
   strictEqual(await publishedIntegrity(candidate, answer(404, {})), null);
   await rejects(publishedIntegrity(candidate, answer(503, {})), /503/);
+});
+
+test("never publishes over a different file", () => {
+  const ours = integrity(new Uint8Array([1]));
+  const theirs = integrity(new Uint8Array([2]));
+  strictEqual(needsPublish("x", ours, null), true);
+  strictEqual(needsPublish("x", ours, ours), false);
+  throws(() => needsPublish("x", ours, theirs), /different file/);
 });

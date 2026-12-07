@@ -33,6 +33,20 @@ export function integrity(file: Uint8Array): string {
   return `sha512-${createHash("sha512").update(file).digest("base64")}`;
 }
 
+/**
+ * Whether a candidate file still needs publishing, given npm's checksum for its
+ * version: not when npm already holds this file, and never over a different one.
+ */
+export function needsPublish(
+  label: string,
+  local: string,
+  published: string | null,
+): boolean {
+  if (published === local) return false;
+  if (published) throw new Error(`${label} on npm is a different file`);
+  return true;
+}
+
 /** npm's checksum for the published version, or null if it isn't published. */
 export async function publishedIntegrity(
   { name, version }: Candidate,
