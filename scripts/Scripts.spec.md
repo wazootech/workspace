@@ -30,4 +30,12 @@ Standalone harness scripts: the owner's first publish of a new @wazootech packag
   checklist: readiness-evidence dismissed: nothing admits traffic on a readiness surface
   checklist: declared-target-coverage dismissed: the targets are the files the owner names, not a registry; whole batch checked first covers the batch
 - whole batch checked first: npm:first-publish reads and checks every candidate file before it publishes any.
+  over: a batch of three files with the bad one in each position, and a batch with none
+  via: one bad file stops the whole batch
+  crossing: operator -> npm
+  entrances: first publish
+  kinds: deploy
+  checklist: graceful-drain dismissed: a one-shot script at an owner's terminal, with no service and no work in flight to drain
+  checklist: readiness-evidence dismissed: nothing admits traffic on a readiness surface
+  checklist: declared-target-coverage declared as whole batch checked first
   because: a bad file found halfway leaves a batch half published, with some packages on npm and their repositories' publishing never handed over

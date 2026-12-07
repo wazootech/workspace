@@ -9,6 +9,7 @@ import {
   integrity,
   needsPublish,
   publishedIntegrity,
+  readBatch,
   readCandidate,
 } from "./npm-candidate.ts";
 
@@ -56,4 +57,15 @@ test("never publishes over a different file", () => {
   strictEqual(needsPublish("x", ours, null), true);
   strictEqual(needsPublish("x", ours, ours), false);
   throws(() => needsPublish("x", ours, theirs), /different file/);
+});
+
+test("one bad file stops the whole batch", () => {
+  const files = ["a.tgz", "b.tgz", "c.tgz"];
+  const bad = { ...manifest, version: "0.8.5" };
+  for (const position of files.keys()) {
+    const read = (file: string) =>
+      files.indexOf(file) === position ? bad : manifest;
+    throws(() => readBatch(files, read), /not a release candidate/);
+  }
+  strictEqual(readBatch(files, () => manifest).length, files.length);
 });

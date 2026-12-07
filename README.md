@@ -23,6 +23,10 @@ deno install -g -A --name wspace npm:@wazootech/workspace
 
 Use the full package name: `wspace` on npm is someone else's package.
 
+On Windows, run `bun install --os '*'` instead. `@posthog/coherence`, whose hooks
+are in `.claude/settings.json`, lists only macOS and Linux, so a plain install
+skips it and its hooks do nothing.
+
 ## Commands
 
 ```sh

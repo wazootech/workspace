@@ -33,6 +33,23 @@ export function integrity(file: Uint8Array): string {
   return `sha512-${createHash("sha512").update(file).digest("base64")}`;
 }
 
+/** A candidate file and what its manifest says. */
+export interface BatchItem {
+  file: string;
+  candidate: Candidate;
+}
+
+/** Reads and checks every file before any is published: one bad file throws. */
+export function readBatch(
+  files: string[],
+  readManifest: (file: string) => unknown,
+): BatchItem[] {
+  return files.map((file) => ({
+    file,
+    candidate: readCandidate(readManifest(file)),
+  }));
+}
+
 /**
  * Whether a candidate file still needs publishing, given npm's checksum for its
  * version: not when npm already holds this file, and never over a different one.
