@@ -156,8 +156,10 @@ a route contract, or a shared identifier:
 
 Known dependency edges in this family:
 
-- `worlds-api` / `wazoo-api` OpenAPI + contract changes → `worlds-client-ts` /
-  `wazoo-client-ts` → `wazoo-console` / `wazoo-cli`.
+- `worlds-api` / `wazoo-api` OpenAPI + contract changes → their own
+  `clients/typescript` (`@wazootech/worlds-client` / `@wazootech/client`) →
+  `wazoo-console` / `wazoo-cli`. CI regenerates the client in the same pull
+  request; downstream repos see the change only after the client publishes.
 - `worlds-api` / `wazoo-api` → `wazoo-hermes`, the Hermes Agent plugin. Hermes
   users get a new version only after a Hermes maintainer merges an update to
   [our catalog entry](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/wazoo.yaml).
