@@ -40,10 +40,16 @@ function fieldArgs(change: Change, fields: Field[]): string[] {
   return ["--field-id", field.id, "--single-select-option-id", option.id];
 }
 
-export function ghBoard(target: string): BoardIo {
+/** parseTarget splits `<repo>#<number>` into its parts. */
+export function parseTarget(target: string): { repo: string; number: string } {
   const found = /^([\w.-]+)#(\d+)$/.exec(target);
   if (!found) throw new Error(`expected <repo>#<number>, got "${target}"`);
-  const [, repo, number] = found;
+  return { repo: found[1], number: found[2] };
+}
+
+/** ghBoard reads and writes the board item for `target`. */
+export function ghBoard(target: string): BoardIo {
+  const { repo, number } = parseTarget(target);
   const query = `query($repo: String!, $project: ID!) {
     repository(owner: "wazootech", name: $repo) {
       issueOrPullRequest(number: ${number}) {
