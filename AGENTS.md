@@ -294,6 +294,10 @@ review discipline.
   meaning isn't obvious. An inline object type is only for a one-off that no
   other code needs to name. Once its shape appears a second time, make it a
   named type.
+- **Doc comments.** In TypeScript and JavaScript, every exported declaration
+  has a doc comment that begins with its name, as in Go:
+  `/** Config is a repository's merge rules. */`. Review enforces it; no lint
+  rule checks it yet.
 - **File size.** At most 120 lines of code per file (300 for tests), counting
   neither blank, comment, nor import lines. Generated, vendored, schema,
   snapshot, and fixture files are exempt. The check (`code-health.yml`) fails
