@@ -58,6 +58,13 @@ to move it off Done as its own edit. After writing it waits 15 seconds, then
 exits 1 if the item changed state or shows another value. It checks only the
 item it edited, and it cannot stop an edit made any other way.
 
+Add `--add` to put an open issue on the board first (check 1). An issue already
+on the board is only edited, and a closed issue is refused:
+
+```sh
+bun run board:edit --add memory#103 Status=Todo Priority=P2
+```
+
 ## Test
 
 ```sh
