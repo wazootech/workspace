@@ -328,6 +328,9 @@ review discipline.
   or the repo's own where it has one. `gh pr create --body` skips the template,
   so read it and fill in its sections yourself. Review your own diff and
   description before asking anyone else to.
+- **Writing.** Keep anything people read short and clear: issues, pull
+  requests, comments, skills, and docs. Follow
+  [`kiss`](https://github.com/wazootech/wstack/blob/main/skills/kiss/SKILL.md).
 - **Ownership.** Every repo has `.github/CODEOWNERS` and a README with its
   owner, purpose, and the one command that sets up, builds, and tests it.
 
