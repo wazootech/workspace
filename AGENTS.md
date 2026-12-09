@@ -168,6 +168,12 @@ Known dependency edges in this family:
   [`sync_openapi.py`](https://github.com/wazootech/wazoo-hermes/blob/main/tests/sync_openapi.py)
   lists those operations. Skipping this broke plugin setup in November 2026
   (wazootech/wazoo-hermes#6).
+- `sparql-engine` → `worlds-sdk` → `worlds-sqlite` (its `sql-core` holds the
+  shared SQL commit) → `worlds-libsql`, `worlds-postgres`, `worlds-cloudflare`;
+  `worlds-sdk` → `worlds-indexeddb`. `worlds-api` runs only on
+  `worlds-cloudflare`. A storage behavior lands in every backend, not just the
+  hosted one: see
+  [where a change lands](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#where-a-change-lands).
 - Clients are consumed as **published packages**. A merged client change is not
   available to downstream repos until it is published; a downstream typecheck
   can fail against a stale published version even when both PRs are correct.
