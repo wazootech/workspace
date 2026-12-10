@@ -7,19 +7,19 @@ repositories via [`workspace.json`](workspace.json).
 
 Do not duplicate child repo guidance here. Route to local docs and source code:
 
-- **Child repos**: Read local `AGENTS.md`, `README.md`, or `skills/` before
-  working inside any child directory under `repos/`.
+- **Child repos**: Read local `AGENTS.md` or `README.md` before working inside
+  any child directory under `repos/`.
 
-- **Company brain**: [`repos/memory`](repos/memory) is the org's brain of record
+- **Company brain**: [`memory`](https://github.com/wazootech/memory) is the org's brain of record
   — the durable, typed record of how Wazoo operates and what it knows, validated
   by the wiki CLI and canonical at `memory.wazoo.dev`. GitHub issues, pull
   requests, and boards stay the source of truth for work state; the brain holds
   the context those items link. The former `wazoopedia` repository was archived
   and renamed to `memory`, so a surviving `wazoopedia` reference is stale —
-  route it to `repos/memory` rather than reviving the old repo.
-- **Workspace CLI**: For workspace CLI usage and task execution, see
-  [`repos/workspace-cli/skills/wspace/SKILL.md`](repos/workspace-cli/skills/wspace/SKILL.md)
-  and [`workspace-cli`](repos/workspace-cli).
+  route it to `memory` rather than reviving the
+  old repo.
+- **Workspace CLI**: For workspace CLI usage and task execution, see the
+  [`workspace-cli` README](https://github.com/wazootech/workspace-cli#readme).
   - **Recurring state check**: run `wspace check` at session launch **and**
     again before finishing every session to confirm the latest workspace state
     (and catch strays/state changes created mid-session). Prefer
@@ -35,12 +35,11 @@ Do not duplicate child repo guidance here. Route to local docs and source code:
     `repos/`/`worktrees/` content never marks it dirty.
 - **Waiting-on rundowns**: for "what balls are in my court?", "what balls are in
   `<name>`'s court?", or any question about what is waiting on a person, invoke
-  the [`waiting-on`](repos/wstack/skills/waiting-on/SKILL.md) skill from
+  the [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md) skill from
   `wstack` rather than searching GitHub by hand. Pass `wazootech` as its scope
   unless the question reaches beyond Wazoo.
-- **Wiki toolchain**: For wiki CLI usage, validation, and maintenance, see
-  [`repos/wiki/skills/wiki/SKILL.md`](repos/wiki/skills/wiki/SKILL.md) and
-  [`wiki`](repos/wiki).
+- **Wiki toolchain**: For wiki CLI usage, validation, and maintenance, see the
+  [`wiki` README](https://github.com/wazootech/wiki#readme).
 
 **⚠ Worktree isolation always applies.** Even if a child repo's `AGENTS.md` does
 not mention worktrees, the hard boundary in this file (below) is in effect. If
@@ -80,23 +79,23 @@ old name.
 - The manifest lists current repositories only. Remove an entry when its
   repository is archived; an archived repo is not a dependency anyone should
   clone, and the manifest is read as a dependency list.
-- An entry must be readable by whoever checks this workspace out. `memory`,
-  `memsdk-e2e`, `computer`, `data`, `dude`, and `wazoo-twins` are
-  private and named deliberately, so a reader without org access gets a partial
+- Some entries are private, so a reader without org access gets a partial
   `wspace install` rather than a full one. Say so where the install is
-  documented instead of letting it fail one repo at a time.
+  documented instead of letting it fail one repo at a time. Do not list the
+  private entries here: visibility changes, and a copied list goes stale. To see
+  which entries are private, compare `workspace.json` with the visibility GitHub
+  reports.
 
 ### Big Picture board edits
 
-Change board item fields only with `bun run board:edit` (see
-[`board`](.agents/skills/board/SKILL.md#edit-an-item)). Never
-edit an open item marked Done any other way, not even another field: the board
-can close its issue. Mark an item Done by closing its issue, and only when the
-issue is ready to close.
+Change board item fields only with `bun run board:edit`, following
+[Edit an item](.agents/skills/board/SKILL.md#edit-an-item) in the `board` skill.
+It explains why an edit made any other way can close an open issue, and how to
+mark an item Done.
 
 ### Agent-file classes
 
-Agent-facing files across the family fall under one membership test with four
+Agent-facing files across the family fall under one membership test with three
 answers:
 
 1. **Workspace-development skills** — developed here, for here. They live in
@@ -111,18 +110,11 @@ answers:
    product, and not coupled to this harness. Their main copies live in
    [`wstack`](https://github.com/wazootech/wstack) at
    `skills/<name>/SKILL.md`, like
-   [`waiting-on`](repos/wstack/skills/waiting-on/SKILL.md), work in any agent,
+   [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md), work in any agent,
    and install via `npx skills add wazootech/wstack`. Keep no second copy
    elsewhere.
-3. **Packaged product skills** — built for anyone, shipped inside product repos
-   at `repos/<product>/skills/<skill>/SKILL.md` and installed via
-   `npx skills add <owner>/<repo>@<skill>`. Bare names; origin rides the install
-   slug. The 2026-08 collision survey found zero conflicts, but origin is not
-   machine-detectable post-install, so residual naming risk stays documented,
-   not eliminated.
-4. **External forks and vendored copies** — someone else's; excluded from this
-   taxonomy entirely (e.g. the memorybench fork, factory-vendored Neon skills).
-   Never edit or grade them as if first-party.
+3. **External forks and vendored copies** — someone else's; excluded from this
+   taxonomy entirely. Never edit or grade them as if first-party.
 
 Placement outcomes: ambient rules live in AGENTS.md (this constitution for the
 family, each repo's manual for repo specifics); procedures live in SKILL.md
@@ -134,13 +126,11 @@ header.
 
 ### Cross-repo changes (read before opening a PR that others depend on)
 
-A green `verify` job means **this repo** is correct. It does not mean the change
-is safe to merge, because for every deployed service the deploy-and-verify gates
-are gated on
-`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`. **The
-first time your code reaches a live environment is after it is already merged.**
-Treat that as the default hazard for any change with a blast radius beyond one
-repo.
+A green CI run means **this repo** is correct. It does not mean the change is
+safe to merge, because production deploys run on pushes to `main`, so pull
+request CI never exercises the live environment. **The first time your code
+reaches a live environment is after it is already merged.** Treat that as the
+default hazard for any change with a blast radius beyond one repo.
 
 Before opening a PR that changes an OpenAPI schema, a published client's types,
 a route contract, or a shared identifier:
@@ -154,37 +144,34 @@ a route contract, or a shared identifier:
    will confidently report stale state. Run `wspace update`, or
    `git -C repos/<repo> pull --ff-only`, before citing any file as evidence.
 
-Known dependency edges in this family:
+Where a change lands is recorded elsewhere, not here. The dependency graph and
+publish order are in the
+[Dependency Map](https://github.com/wazootech/memory/blob/main/wiki/Dependency_Map.md)
+in `memory`, and the Worlds storage layers are in
+[where a change lands](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#where-a-change-lands).
+Read them from there before listing dependents. These rules follow from them:
 
-- `worlds-api` / `wazoo-api` OpenAPI + contract changes → their own
-  `clients/typescript` (`@wazootech/worlds-client` / `@wazootech/client`) →
-  `wazoo-console` / `wazoo-cli`. CI regenerates the client in the same pull
-  request; downstream repos see the change only after the client publishes.
-- `worlds-api` / `wazoo-api` → `wazoo-hermes`, the Hermes Agent plugin. Hermes
-  users get a new version only after a Hermes maintainer merges an update to
-  [our catalog entry](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/wazoo.yaml).
-  When you change a request the plugin sends, keep accepting the old form until
-  the catalog lists a plugin version that sends the new one. The plugin's
-  [`sync_openapi.py`](https://github.com/wazootech/wazoo-hermes/blob/main/tests/sync_openapi.py)
-  lists those operations. Skipping this broke plugin setup in November 2026
-  (wazootech/wazoo-hermes#6).
-- `sparql-engine` → `worlds-sdk` → `worlds-sqlite` (its `sql-core` holds the
-  shared SQL commit) → `worlds-libsql`, `worlds-postgres`, `worlds-cloudflare`;
-  `worlds-sdk` → `worlds-indexeddb`. `worlds-api` runs only on
-  `worlds-cloudflare`. A storage behavior lands in every backend, not just the
-  hosted one: see
-  [where a change lands](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#where-a-change-lands).
 - Clients are consumed as **published packages**. A merged client change is not
   available to downstream repos until it is published; a downstream typecheck
   can fail against a stale published version even when both PRs are correct.
 - Never hand-edit a generated client or an OpenAPI snapshot. Regenerate; an edit
   is silently overwritten and desynchronizes the contract.
+- A storage behavior lands in every backend, not just the hosted one.
+- The Hermes Agent plugin reaches its users only after a Hermes maintainer
+  merges an update to
+  [our catalog entry](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/wazoo.yaml).
+  When you change a request the plugin sends, keep accepting the old form until
+  the catalog lists a plugin version that sends the new one. The plugin's
+  [`sync_openapi.py`](https://github.com/wazootech/wazoo-hermes/blob/main/tests/sync_openapi.py)
+  lists those operations (wazootech/wazoo-hermes#6).
 
 ### Feature worktrees
 
 Feature work uses raw Git worktrees. The workspace does not manage their
 location or lifecycle. Resolve the workspace root by finding the nearest
 ancestor containing `workspace.json`, then create a worktree explicitly:
+
+PowerShell:
 
 ```powershell
 $WORKSPACE_ROOT = (Get-Location).Path
@@ -197,6 +184,19 @@ $wrk = Join-Path $WORKSPACE_ROOT "worktrees/$repo/$feature"
 git -C (Join-Path $WORKSPACE_ROOT "repos/$repo") worktree add $wrk -b $feature
 ```
 
+bash:
+
+```bash
+WORKSPACE_ROOT="$PWD"
+while [ ! -f "$WORKSPACE_ROOT/workspace.json" ] && [ "$WORKSPACE_ROOT" != "/" ]; do
+  WORKSPACE_ROOT="$(dirname "$WORKSPACE_ROOT")"
+done
+repo="workspace-cli"
+feature="my-feature"
+wrk="$WORKSPACE_ROOT/worktrees/$repo/$feature"
+git -C "$WORKSPACE_ROOT/repos/$repo" worktree add "$wrk" -b "$feature"
+```
+
 Use `git worktree list` for inspection. After a PR merges, clean up with
 `wspace sweep --dry-run`, then `wspace sweep` (add `--delete-remote` to drop
 `origin/<branch>`). It removes every merged linked worktree workspace-wide and
@@ -206,9 +206,8 @@ chosen worktree path consistent with the child repository's local instructions.
 
 ### Local secrets
 
-- Never edit or commit credentials or `.env` files.
-- Store secrets in the approved local vault or secret manager.
-- Copy per-repository files manually into the target checkout when needed.
+Follow [Security](README.md#security) in the README. Never edit or commit
+credentials or `.env` files.
 
 ### Agent self-improvement (friction-gated)
 
@@ -318,11 +317,11 @@ review discipline.
   `deno-version` where Deno remains),
   and install from the lockfile frozen. Renovate proposes bumps; do not
   hand-edit pins to float. The one exception is Bun: workflows set
-  `bun-version: "1.x"` so Bun regressions surface early while it develops (owner
-  decision 2026-11-23, wazootech/workspace#50). `bun fmt` and `bun check` need
-  Bun 1.4.5 or newer, which `1.x` satisfies.
-- **Secrets.** `secret-scan.yml` (gitleaks, pinned and checksummed) runs on
-  every pull request. A real finding is fixed and rotated, never allowlisted.
+  `bun-version: "1.x"` so Bun regressions surface early while it develops.
+  The commands `bun fmt` and `bun check` need the Bun version in this
+  repository's `packageManager` or newer, which `1.x` satisfies.
+- **Secrets.** `secret-scan.yml` (gitleaks, pinned to a release) runs on every
+  pull request. A real finding is fixed and rotated, never allowlisted.
   Only a verified false positive gets an exact-fingerprint `.gitleaksignore`
   line, with no regex allowlists and no rule disables. Never print a flagged
   value.
@@ -339,21 +338,22 @@ review discipline.
 - **Writing.** Keep anything people read short and clear: issues, pull
   requests, comments, skills, and docs. Follow
   [`kiss`](https://github.com/wazootech/wstack/blob/main/skills/kiss/SKILL.md).
-- **Ownership.** Every repo has `.github/CODEOWNERS` and a README with its
+- **Ownership.** Every repo should have `.github/CODEOWNERS` and a README with
+  its
   owner, purpose, and the one command that sets up, builds, and tests it.
 
 ### Keep this repository simple
 
-This repository is public and was recreated on 2026-10-10 as a single clean
-commit. The version it replaced stopped being a harness because it accumulated
+This repository is public and was recreated as a single clean commit. The
+version it replaced stopped being a harness because it accumulated
 files, and the rebuild only worked because nothing carried over. The rules below
 exist so that does not happen again.
 
 - **Keep it simple.** This repository is a harness and a pointer. Anything with
   content belongs in the repository that owns it; this one federates checkouts,
   it does not document them.
-- **Add only what the harness needs.** There is no fixed file-count ceiling (the
-  old twelve-file cap was lifted on 2026-11-23); a small script that checks or
+- **Add only what the harness needs.** There is no fixed file-count ceiling; a
+  small script that checks or
   federates checkouts earns its place. A scratch note, agent transcript,
   runbook, secret inventory, run log, design document, or generated report is
   still not a candidate here and belongs in the repository that owns it.
