@@ -81,10 +81,11 @@ old name.
   repository is archived; an archived repo is not a dependency anyone should
   clone, and the manifest is read as a dependency list.
 - An entry must be readable by whoever checks this workspace out. `memory`,
-  `memsdk-e2e`, `computer`, `data`, `dude`, and `wazoo-twins` are
-  private and named deliberately, so a reader without org access gets a partial
-  `wspace install` rather than a full one. Say so where the install is
-  documented instead of letting it fail one repo at a time.
+  `memsdk-e2e`, `computer`, `data`, `data-memory`, `dude`, `gtm`,
+  `wazoobench-data`, and `wazoo-twins` are private and named deliberately, so a
+  reader without org access gets a partial `wspace install` rather than a full
+  one. Say so where the install is documented instead of letting it fail one
+  repo at a time.
 
 ### Big Picture board edits
 
