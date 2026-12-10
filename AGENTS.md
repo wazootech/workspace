@@ -375,7 +375,7 @@ exist so that does not happen again.
 Treat any repository meant for publication as public from its first commit, and
 scan it for secrets before the push that makes it public.
 
-The predecessor, [`workspace-v1`](https://github.com/wazootech/workspace-v1), is
+The predecessor, [`workspace-v1`](https://github.com/wazootech-archive/workspace-v1), is
 archived and read-only: history to consult if needed, never a source to copy
 back in.
 
