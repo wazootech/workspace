@@ -20,6 +20,8 @@
     "wazoo-console",
     "wazoo-tools",
     "wazoo-voice-agent",
+    "wazoo-hermes",
+    "wazoo-openbot",
     "wazoo.dev",
     "wtop",
     "wboard",
@@ -41,10 +43,14 @@
     "sparql-engine",
     "reasoner",
     "wazoobench",
+    "wazoobench-data",
+    "kgc-demo",
     "computer",
     "data",
+    "data-memory",
     "dude",
     "company",
+    "gtm",
     "agents-md",
     "wazootech"
   ]
