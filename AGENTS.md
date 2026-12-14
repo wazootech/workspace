@@ -62,10 +62,10 @@ something new, take the first line that applies:
 
 1. Could it expose something sensitive? `memory`, or a private repository for
    secrets-adjacent material.
-2. Would an agent do the wrong thing without it? Here, or that repository's
+1. Would an agent do the wrong thing without it? Here, or that repository's
    `AGENTS.md`.
-3. Does a newcomer need it to find their place? `company`.
-4. Is it a lasting decision or fact with a reason? `memory`.
+1. Does a newcomer need it to find their place? `company`.
+1. Is it a lasting decision or fact with a reason? `memory`.
 
 A pull request that renames or moves something searches the organization for the
 old name.
@@ -98,23 +98,23 @@ mark an item Done.
 Agent-facing files across the family fall under one membership test with three
 answers:
 
-1. **Workspace-development skills** — developed here, for here. They live in
-   root `.agents/skills/` under bare names, like
-   [`board`](.agents/skills/board/SKILL.md), and may couple to harness
-   artifacts (`workspace.json`, board IDs). Codex and OpenCode discover this
-   path natively. Claude Code does not: `.claude/skills/<name>` is a committed
-   symlink to the canonical directory, so there is one source of truth. Fresh
-   Windows clones need `core.symlinks=true` (or Developer Mode) for that link to
-   materialize.
-2. **Shared how-we-build skills** — reusable across repositories, not about one
-   product, and not coupled to this harness. Their main copies live in
-   [`wstack`](https://github.com/wazootech/wstack) at
-   `skills/<name>/SKILL.md`, like
-   [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md), work in any agent,
-   and install via `npx skills add wazootech/wstack`. Keep no second copy
-   elsewhere.
-3. **External forks and vendored copies** — someone else's; excluded from this
-   taxonomy entirely. Never edit or grade them as if first-party.
+- **Workspace-development skills** — developed here, for here. They live in
+  root `.agents/skills/` under bare names, like
+  [`board`](.agents/skills/board/SKILL.md), and may couple to harness
+  artifacts (`workspace.json`, board IDs). Codex and OpenCode discover this
+  path natively. Claude Code does not: `.claude/skills/<name>` is a committed
+  symlink to the canonical directory, so there is one source of truth. Fresh
+  Windows clones need `core.symlinks=true` (or Developer Mode) for that link to
+  materialize.
+- **Shared how-we-build skills** — reusable across repositories, not about one
+  product, and not coupled to this harness. Their main copies live in
+  [`wstack`](https://github.com/wazootech/wstack) at
+  `skills/<name>/SKILL.md`, like
+  [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md), work in any agent,
+  and install via `npx skills add wazootech/wstack`. Keep no second copy
+  elsewhere.
+- **External forks and vendored copies** — someone else's; excluded from this
+  taxonomy entirely. Never edit or grade them as if first-party.
 
 Placement outcomes: ambient rules live in AGENTS.md (this constitution for the
 family, each repo's manual for repo specifics); procedures live in SKILL.md
@@ -135,14 +135,14 @@ default hazard for any change with a blast radius beyond one repo.
 Before opening a PR that changes an OpenAPI schema, a published client's types,
 a route contract, or a shared identifier:
 
-1. **List the downstream dependents** in the PR body, and state the required
-   merge order. Do not leave the ordering to be discovered from red CI.
-2. **Say what you could not observe.** "Tests pass" is not observation of a
-   deployed system. If you could not run the change against a real environment,
-   name the gate that would have caught it and why it was unavailable.
-3. **Fast-forward before you conclude anything.** A clone behind `origin/main`
-   will confidently report stale state. Run `wspace update`, or
-   `git -C repos/<repo> pull --ff-only`, before citing any file as evidence.
+- **List the downstream dependents** in the PR body, and state the required
+  merge order. Do not leave the ordering to be discovered from red CI.
+- **Say what you could not observe.** "Tests pass" is not observation of a
+  deployed system. If you could not run the change against a real environment,
+  name the gate that would have caught it and why it was unavailable.
+- **Fast-forward before you conclude anything.** A clone behind `origin/main`
+  will confidently report stale state. Run `wspace update`, or
+  `git -C repos/<repo> pull --ff-only`, before citing any file as evidence.
 
 Where a change lands is recorded elsewhere, not here. The dependency graph and
 publish order are in the
@@ -338,6 +338,9 @@ review discipline.
 - **Writing.** Keep anything people read short and clear: issues, pull
   requests, comments, skills, and docs. Follow
   [`kiss`](https://github.com/wazootech/wstack/blob/main/skills/kiss/SKILL.md).
+- **Markdown lists.** Use bullets by default. Use an ordered list only when
+  order matters, as in a sequence of steps. Start each ordered item with `1.`
+  so GitHub handles renumbering when items move.
 - **Ownership.** Every repo should have `.github/CODEOWNERS` and a README with
   its
   owner, purpose, and the one command that sets up, builds, and tests it.
