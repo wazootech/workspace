@@ -242,11 +242,13 @@ checkout, it must create and enter a worktree before editing.
 Default to action for in-scope, reversible work. This is the family's merge
 rule:
 
-- An agent may merge a pull request when the change is in scope and reversible,
-  and merging it neither deploys to production nor publishes a package. The pull
-  request's **Merging this** line says which.
-- A person merges the rest, unless they ask the agent for that merge. Open the
-  pull request, run the gates, and say it is waiting.
+- An agent may merge a pull request when the change is in scope and its gates
+  pass, including a merge that deploys to production or publishes a package. The
+  pull request's **Merging this** line says which. After the merge, check that
+  the deploy or publish succeeded, and fix any fallout.
+- A person merges a pull request that does one of the things below, unless they
+  ask the agent for that merge. Open the pull request, run the gates, and say it
+  is waiting.
 - An agent's own charter may be narrower.
 
 Pause and ask when an action is irreversible or high-risk:
@@ -263,10 +265,10 @@ leaves the version alone publishes nothing. There is no tag or GitHub release to
 make and no npm token to keep: npm trusts that workflow file by name, so don't
 rename it. `wiki` also releases to PyPI and GitHub from the same merge.
 
-A published version can't be replaced, so treat a merge that changes the version
-as high-risk: confirm first unless the task explicitly includes publishing. Then
-check that the Publish run passed and npm has the version. If only its last job
-failed, re-run that job.
+A published version can't be replaced, so before merging a version change,
+check that the new version is the one intended. After the merge, check that the
+Publish run passed and npm has the version. If only its last job failed, re-run
+that job.
 
 The old packages on JSR are archived: their published versions still install, and
 they get no new ones. [#85](https://github.com/wazootech/workspace/issues/85) has
