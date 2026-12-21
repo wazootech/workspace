@@ -1,25 +1,32 @@
-/** Edits one board item, refusing edits that can close its issue. */
+/**
+ * Edits one item on one open organization project, refusing edits that can
+ * close its issue. The project is named with --project <number>.
+ */
+import process from "node:process";
 import { addThenApply } from "./add.ts";
 import { ghAdder } from "./add_io.ts";
-import { ghBoard } from "./board_io.ts";
+import { takeProject } from "./args.ts";
+import { ghBoard, openProject } from "./board_io.ts";
 import { apply, parseChanges } from "./guard.ts";
 
-const args = process.argv.slice(2);
-const adding = args.includes("--add");
-const [target, ...changes] = args.filter((arg) => arg !== "--add");
+const USAGE =
+  "usage: edit.ts --project <number> [--add] <repo>#<number> Field=Value [Field=...]";
 
+let target: string | undefined;
 try {
-  if (!target) {
-    throw new Error(
-      "usage: edit.ts [--add] <repo>#<number> Field=Value [Field=...]",
-    );
-  }
+  const { project, rest } = takeProject(process.argv.slice(2));
+  const adding = rest.includes("--add");
+  const [first, ...changes] = rest.filter((arg) => arg !== "--add");
+  target = first;
+  if (project === null) throw new Error(`name the project. ${USAGE}`);
+  if (!target) throw new Error(USAGE);
   const parsed = parseChanges(changes);
-  const io = ghBoard(target);
+  const chosen = openProject(project);
+  const io = ghBoard(target, chosen);
   const result = adding
-    ? await addThenApply(parsed, ghAdder(target), io)
+    ? await addThenApply(parsed, ghAdder(target, chosen), io)
     : await apply(parsed, io);
-  console.log(`${target}: ${result}`);
+  console.log(`project ${project} ${target}: ${result}`);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`${target ?? "edit"}: ${message}`);

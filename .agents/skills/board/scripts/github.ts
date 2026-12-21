@@ -1,42 +1,56 @@
 /** GitHub reads for the board scripts, through the `gh` CLI. Never writes. */
 import { execFileSync } from "node:child_process";
 import { readAll } from "./paginate.ts";
-import { BOARD_QUERY, OPEN_ISSUES_QUERY } from "./query.ts";
-import type { BoardItem, Page } from "./types.ts";
-
-export const PROJECT_ID = "PVT_kwDOC8Sdbc4BpyaL";
-const SEARCH = "org:wazootech is:issue is:open archived:false";
+import {
+  ITEMS_QUERY,
+  MILESTONES_QUERY,
+  PROJECTS_QUERY,
+  RECENT_ISSUES_QUERY,
+} from "./query.ts";
+import type {
+  BoardItem,
+  FieldSchema,
+  Milestone,
+  Page,
+  Project,
+  RecentIssue,
+} from "./types.ts";
 
 interface Connection<N> {
   pageInfo: { hasNextPage: boolean; endCursor: string | null };
   nodes: N[];
 }
-type Value = { name?: string } | null;
-interface BoardNode {
+interface ItemNode {
   isArchived: boolean;
-  status: Value;
-  priority: Value;
-  signal: Value;
-  content: Content | null;
+  fieldValues: { nodes: { name?: string; field?: { name: string } }[] };
+  content: {
+    __typename: string;
+    url?: string;
+    state?: string;
+    updatedAt?: string;
+    closedByPullRequestsReferences?: {
+      nodes: { url: string; state: string }[];
+    };
+  } | null;
 }
-interface Content {
-  __typename: string;
-  url?: string;
-  state?: string;
-  updatedAt?: string;
-  closedByPullRequestsReferences?: {
-    nodes: { url: string; state: string }[];
-  };
+interface ProjectNode {
+  id: string;
+  number: number;
+  title: string;
+  url: string;
+  closed: boolean;
+  readme: string | null;
+  fields: { nodes: ({ name: string; options: { name: string }[] } | null)[] };
 }
 
+type Variables = Record<string, string | number>;
+
 /** Retries because large GraphQL reads sometimes fail with HTTP 502. */
-export function graphql(
-  query: string,
-  variables: Record<string, string>,
-): unknown {
+export function graphql(query: string, variables: Variables): unknown {
   const args = ["api", "graphql", "-f", `query=${query}`];
   for (const [key, value] of Object.entries(variables)) {
-    args.push("-f", `${key}=${value}`);
+    // -F sends numbers as numbers, which Int! variables need.
+    args.push(typeof value === "number" ? "-F" : "-f", `${key}=${value}`);
   }
   for (let tries = 1; ; tries++) {
     try {
@@ -64,15 +78,23 @@ function page<N, T>(
   return { total, hasNext, cursor, nodes: c.nodes.map(map) };
 }
 
-function toBoardItem(node: BoardNode): BoardItem {
+function paged(after: string | null, extra: Variables = {}): Variables {
+  return after === null ? { ...extra } : { ...extra, after };
+}
+
+export function toBoardItem(node: ItemNode): BoardItem {
+  const values: Record<string, string> = {};
+  for (const v of node.fieldValues.nodes) {
+    if (v.field?.name && v.name) values[v.field.name] = v.name;
+  }
   return {
     type: node.content?.__typename ?? "Unreadable",
     url: node.content?.url ?? null,
     state: node.content?.state ?? null,
     archived: node.isArchived,
-    status: node.status?.name ?? null,
-    priority: node.priority?.name ?? null,
-    signal: node.signal?.name ?? null,
+    status: values.Status ?? null,
+    priority: values.Priority ?? null,
+    values,
     updatedAt: node.content?.updatedAt ?? null,
     mergedFixes: (node.content?.closedByPullRequestsReferences?.nodes ?? [])
       .filter((pr) => pr.state === "MERGED")
@@ -80,24 +102,125 @@ function toBoardItem(node: BoardNode): BoardItem {
   };
 }
 
-export function readBoard(): BoardItem[] {
+/** Every organization project, open or closed, without its items. */
+export function listProjects(): Omit<Project, "items">[] {
   return readAll((after) => {
-    const vars: Record<string, string> = { id: PROJECT_ID };
-    if (after !== null) vars.after = after;
-    const { node } = graphql(BOARD_QUERY, vars) as {
-      node: { items: Connection<BoardNode> & { totalCount: number } };
+    const { organization } = graphql(PROJECTS_QUERY, paged(after)) as {
+      organization: {
+        projectsV2: Connection<ProjectNode> & { totalCount: number };
+      };
     };
-    return page(node.items, node.items.totalCount, toBoardItem);
+    const c = organization.projectsV2;
+    return page(c, c.totalCount, (n) => ({
+      id: n.id,
+      number: n.number,
+      title: n.title,
+      url: n.url,
+      closed: n.closed,
+      readme: n.readme ?? "",
+      fields: n.fields.nodes.flatMap((f): FieldSchema[] =>
+        f?.name
+          ? [{ name: f.name, options: f.options.map((o) => o.name) }]
+          : [],
+      ),
+    }));
   });
 }
 
-export function readOpenIssues(): string[] {
+export function readItems(number: number): BoardItem[] {
   return readAll((after) => {
-    const vars: Record<string, string> = { search: SEARCH };
-    if (after !== null) vars.after = after;
-    const { search } = graphql(OPEN_ISSUES_QUERY, vars) as {
-      search: Connection<{ url: string }> & { issueCount: number };
+    const { organization } = graphql(ITEMS_QUERY, paged(after, { number })) as {
+      organization: {
+        projectV2: {
+          items: Connection<ItemNode> & { totalCount: number };
+        } | null;
+      };
     };
-    return page(search, search.issueCount, (n) => n.url);
+    const project = organization.projectV2;
+    if (!project) throw new Error(`project ${number} cannot be read`);
+    return page(project.items, project.items.totalCount, toBoardItem);
   });
+}
+
+interface MilestoneNode {
+  number: number;
+  title: string;
+  url: string;
+  open: { totalCount: number };
+  closed: { totalCount: number };
+  issues: Connection<{ url: string; updatedAt: string }> & {
+    totalCount: number;
+  };
+}
+interface RepoNode {
+  name: string;
+  isArchived: boolean;
+  milestones: { totalCount: number; nodes: MilestoneNode[] };
+}
+
+/** Open milestones in unarchived repositories. */
+export function readMilestones(): Milestone[] {
+  const repos = readAll((after) => {
+    const { organization } = graphql(MILESTONES_QUERY, paged(after)) as {
+      organization: {
+        repositories: Connection<RepoNode> & { totalCount: number };
+      };
+    };
+    const c = organization.repositories;
+    return page(c, c.totalCount, (n) => n);
+  });
+  return repos
+    .filter((repo) => !repo.isArchived)
+    .flatMap((repo) => {
+      if (repo.milestones.nodes.length < repo.milestones.totalCount) {
+        throw new Error(`${repo.name} has more open milestones than were read`);
+      }
+      return repo.milestones.nodes.map((m) => {
+        if (m.issues.nodes.length < m.issues.totalCount) {
+          throw new Error(`${repo.name} milestone ${m.number} is partly read`);
+        }
+        return {
+          repo: repo.name,
+          number: m.number,
+          title: m.title,
+          url: m.url,
+          openCount: m.open.totalCount,
+          closedCount: m.closed.totalCount,
+          openIssues: m.issues.nodes,
+        };
+      });
+    });
+}
+
+interface RecentNode {
+  url: string;
+  title: string;
+  createdAt: string;
+  repository: { name: string };
+  labels: { nodes: { name: string }[] };
+}
+
+/** Open issues in unarchived repositories created since `since` (YYYY-MM-DD). */
+export function readRecentIssues(since: string): RecentIssue[] {
+  const search = `org:wazootech is:issue is:open archived:false created:>=${since}`;
+  return readAll((after) => {
+    const { search: c } = graphql(
+      RECENT_ISSUES_QUERY,
+      paged(after, { search }),
+    ) as { search: Connection<RecentNode> & { issueCount: number } };
+    return page(c, c.issueCount, (n) => ({
+      url: n.url,
+      repo: n.repository.name,
+      title: n.title,
+      labels: n.labels.nodes.map((l) => l.name),
+      createdAt: n.createdAt,
+    }));
+  });
+}
+
+/** A project named by number, found among all organization projects. */
+export function findProject(number: number): Omit<Project, "items"> {
+  const project = listProjects().find((p) => p.number === number);
+  if (!project) throw new Error(`no wazootech project numbered ${number}`);
+  return project;
 }

@@ -1,10 +1,12 @@
-/** Checks 4 and 5: merged fixes and stale high-priority items. Pure. */
+/** Merged fixes and stale active items. Pure. */
 import { link, listing } from "./markdown.ts";
 import type { BoardItem } from "./types.ts";
 
-export const FIXED = "Check 4: open In Progress items and merged linked fixes";
-export const STALE = "Check 5: open P0/P1 items not updated for 14 days";
+export const FIXED = "Open In Progress items and merged linked fixes";
+export const STALE =
+  "Open high-priority or In Progress items not updated for 14 days";
 const DAY = 24 * 60 * 60 * 1000;
+const HIGH = new Set(["Critical", "High", "P0", "P1"]);
 
 export function merged(items: BoardItem[]): string {
   const rows = items
@@ -20,12 +22,17 @@ export function merged(items: BoardItem[]): string {
 export function stale(items: BoardItem[], takenAt: string): string {
   const now = Date.parse(takenAt);
   const rows = items.flatMap((item) => {
-    const hot = item.priority === "P0" || item.priority === "P1";
-    if (!hot || item.state !== "OPEN") return [];
+    if (item.state !== "OPEN" || item.status === "Done") return [];
     if (item.url === null || item.updatedAt === null) return [];
+    const high = item.priority !== null && HIGH.has(item.priority);
+    const active = item.status === "In Progress";
+    if (!high && !active) return [];
     const days = Math.floor((now - Date.parse(item.updatedAt)) / DAY);
     if (days < 14) return [];
-    return [`- ${item.priority} ${link(item.url)}: ${days} days`];
+    const why = [high ? item.priority : null, active ? "In Progress" : null]
+      .filter((w) => w !== null)
+      .join(", ");
+    return [`- ${why} ${link(item.url)}: ${days} days`];
   });
   return listing(STALE, rows.sort());
 }
