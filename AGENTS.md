@@ -16,9 +16,9 @@ This workspace federates Wazoo repositories under `repos/`, listed in
   [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md),
   scoped to `wazootech`.
 - [`wiki`](https://github.com/wazootech/wiki#readme): wiki CLI usage.
-- Big Picture board: change fields only with `bun run board:edit`, as the
-  [`board`](.agents/skills/board/SKILL.md) skill describes. Other edits can
-  close open issues.
+- GitHub Project status: use
+  [`projects`](https://github.com/wazootech/wstack/blob/main/skills/projects/SKILL.md)
+  with owner `wazootech`.
 
 ## Where content goes
 
@@ -139,9 +139,7 @@ deleting.
 - No transcripts, logs, command output, secret names, or infrastructure
   runbooks.
 - The manifest lists current repositories only; remove archived ones.
-- Skills used only here live in `.agents/skills/`, symlinked from
-  `.claude/skills/` (Windows needs `core.symlinks=true`). Shared how-we-build
-  skills live only in [`wstack`](https://github.com/wazootech/wstack). Never
-  edit vendored skills.
+- Skills live in [`wstack`](https://github.com/wazootech/wstack), not here.
+  Never edit vendored skills.
 - A skill file is `SKILL.md`, and its `name:` matches its directory. Wiki
   template `AGENTS.md` files keep their `template-payload` header.
