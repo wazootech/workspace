@@ -5,12 +5,8 @@
  */
 import process from "node:process";
 import { takeProject } from "./args.ts";
-import {
-  listProjects,
-  readItems,
-  readMilestones,
-  readRecentIssues,
-} from "./github.ts";
+import { listProjects, readItems } from "./github.ts";
+import { readMilestones, readRecentIssues } from "./org_io.ts";
 import { attempt } from "./paginate.ts";
 import { report } from "./report.ts";
 import type { Project } from "./types.ts";
