@@ -2,7 +2,7 @@
   "name": "wazoo-workspace",
   "private": true,
   "type": "module",
-  "description": "Wazoo workspace harness: manifest tasks and agent skills.",
+  "description": "Wazoo workspace harness: manifest tasks.",
   "packageManager": "bun@1.4.5",
   "scripts": {
     "workspace:check": "wspace check",
@@ -10,15 +10,12 @@
     "workspace:update": "wspace update",
     "workspace:validate": "wspace validate",
     "workspace:bootstrap": "bun run workspace:install",
-    "board:audit": "bun .agents/skills/board/scripts/audit.ts",
-    "board:edit": "bun .agents/skills/board/scripts/edit.ts",
-    "board:test": "bun test ./.agents/skills/board/scripts",
     "npm:first-publish": "bun scripts/npm-first-publish.ts",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
-    "lint": "oxlint --deny-warnings .agents scripts",
+    "lint": "oxlint --deny-warnings scripts",
     "check": "bun check --no-script",
-    "test": "bun run board:test && bun test ./scripts",
+    "test": "bun test ./scripts",
     "ci": "bun run fmt:check && bun run lint && bun run check && bun run workspace:validate && bun run test"
   },
   "devDependencies": {

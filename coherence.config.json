@@ -4,7 +4,7 @@
   "test": ["bun", "test", "-t"],
   "testMatch": "[1-9][0-9]* pass",
   "lexiconSources": {
-    "paths": ["AGENTS.md", "README.md", ".agents/skills/board/SKILL.md"]
+    "paths": ["AGENTS.md", "README.md"]
   },
   "wellKnown": ["git", "wazoo"]
 }
