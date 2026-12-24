@@ -12,13 +12,24 @@ This workspace federates Wazoo repositories under `repos/`, listed in
   `wspace check --json` at the start and end of every session. For each DIRTY
   checkout you touched, commit the work, ignore local-only files, or delete
   disposables.
-- "What is waiting on a person?": use
-  [`waiting-on`](https://github.com/wazootech/wstack/blob/main/skills/waiting-on/SKILL.md),
-  scoped to `wazootech`.
 - [`wiki`](https://github.com/wazootech/wiki#readme): wiki CLI usage.
-- GitHub Project status: use
-  [`projects`](https://github.com/wazootech/wstack/blob/main/skills/projects/SKILL.md)
-  with owner `wazootech`.
+
+### Skills
+
+When a step below comes up, use its skill from
+[`wstack`](https://github.com/wazootech/wstack/tree/main/skills). If your agent
+doesn't list the skill, read `repos/wstack/skills/<name>/SKILL.md`.
+
+- Work too big for one pull request, or with open design questions:
+  `milestone-align` before writing code, then `milestone-run`. Give a
+  recommendation and a reason with each question.
+- A question only running code can answer: `try-it-and-see`.
+- A new repository: `new-repo`, after asking.
+- New or changed tests: `mutate`, run locally and never in CI.
+- Several ways to do one thing in a repo: `one-way`.
+- Before merging: `mergeable`.
+- "What is waiting on a person?": `waiting-on`, scoped to `wazootech`.
+- GitHub Project status: `projects`, with owner `wazootech`.
 
 ## Where content goes
 
@@ -96,8 +107,15 @@ commands). Run it before merging the PR, and merge within 2 days.
 
 ### Code-health standards
 
-CI enforces what it can; review covers the rest.
+CI enforces what it can; review covers the rest. Put a rule a tool can check in
+lint or CI, not in prose.
 
+- **Before pushing:** run the checks the repo's `AGENTS.md` lists, usually
+  `bun run ci`, and fix what fails.
+- **Style:** write each thing the one way the repo already does. Its lint config
+  and own style rules come first, then the
+  [style guide](https://github.com/wazootech/docs.wazoo.dev/blob/main/contribute/style.mdx),
+  which covers docs and TypeScript.
 - **Gates:** format, lint, and typecheck pass on every PR and push to `main`.
   Strict typing; no `any` or `@ts-ignore` (use `unknown`, or
   `@ts-expect-error <reason>`). Lint disables give a reason on the same line.
@@ -115,7 +133,8 @@ CI enforces what it can; review covers the rest.
 - **Secrets:** `secret-scan.yml` runs on every PR. Fix and rotate real findings;
   never print them. Only a verified false positive gets an exact-fingerprint
   `.gitleaksignore` line.
-- **PRs:** under about 400 changed lines, or say why. Use the
+- **PRs:** one issue each, in small commits, under about 400 changed lines, or
+  say why. Use the
   [org template](https://github.com/wazootech/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md)
   or the repo's own (`gh pr create --body` skips it). Review your own diff
   first. Coverage floors never drop without a named exemption.
