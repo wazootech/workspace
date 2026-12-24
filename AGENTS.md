@@ -35,13 +35,13 @@ doesn't list the skill, read `repos/wstack/skills/<name>/SKILL.md`.
 
 Each fact has one owner; others link to it. Take the first that applies:
 
-1. Sensitive, or a playbook for running the company:
-   [`ops`](https://github.com/wazootech/ops) (private).
+1. Sensitive, a playbook for running the company, company facts, brand or
+   positioning: [`ops`](https://github.com/wazootech/ops) (private).
 1. An agent would get it wrong without it: here, or that repo's `AGENTS.md`.
-1. A newcomer needs it (company facts, roster, charters, onboarding, norms):
+1. A newcomer needs it (roster, charters, onboarding, norms):
    [`company`](https://github.com/wazootech/company).
 1. About one product: that product's repository.
-1. Positioning or a post: `gtm`.
+1. A post or its calendar: `gtm`.
 1. A lasting decision with a reason: `ops`.
 
 A pull request that renames or moves something searches the organization for
