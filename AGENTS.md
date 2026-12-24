@@ -24,12 +24,14 @@ This workspace federates Wazoo repositories under `repos/`, listed in
 
 Each fact has one owner; others link to it. Take the first that applies:
 
-1. Sensitive: `memory`, or a private repository for secrets-adjacent material.
+1. Sensitive, or a playbook for running the company:
+   [`ops`](https://github.com/wazootech/ops) (private).
 1. An agent would get it wrong without it: here, or that repo's `AGENTS.md`.
-1. A newcomer needs it (roster, charters, onboarding, people norms):
+1. A newcomer needs it (company facts, roster, charters, onboarding, norms):
    [`company`](https://github.com/wazootech/company).
-1. A lasting decision or fact with a reason: `memory`.
 1. About one product: that product's repository.
+1. Positioning or a post: `gtm`.
+1. A lasting decision with a reason: `ops`.
 
 A pull request that renames or moves something searches the organization for
 the old name.
@@ -67,7 +69,7 @@ Green CI covers one repo, not production. Before changing an OpenAPI schema,
 published client types, a route contract, or a shared identifier:
 
 - List downstream dependents and the merge order in the PR body. Find them in
-  the [Dependency Map](https://github.com/wazootech/memory/blob/main/wiki/Dependency_Map.md)
+  the [Dependency Map](https://github.com/wazootech/ops/blob/main/wiki/Dependency_Map.md)
   and, for Worlds storage,
   [where a change lands](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#where-a-change-lands).
 - Say what you could not observe, and which gate would have caught it.
