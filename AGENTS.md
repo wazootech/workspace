@@ -8,8 +8,9 @@ This workspace federates Wazoo repositories under `repos/`, listed in
 - Read a child repo's `AGENTS.md` or `README.md` before working in it.
 - [`memory`](https://github.com/wazootech/memory) records what Wazoo knows and
   why. GitHub issues, pull requests, and boards hold work state.
-- [`wspace`](https://github.com/wazootech/workspace-cli#readme): run
-  `wspace check --json` at the start and end of every session. For each DIRTY
+- [`wspace`](https://github.com/wazootech/workspace-cli#readme): start every
+  session with `wspace update`, so checkouts and `wstack` skills are current,
+  then `wspace check --json`. Run the check again at the end. For each DIRTY
   checkout you touched, commit the work, ignore local-only files, or delete
   disposables.
 - [`wiki`](https://github.com/wazootech/wiki#readme): wiki CLI usage.
