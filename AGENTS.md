@@ -75,6 +75,22 @@ Default to action for in-scope, reversible work.
   it, unless they ask you to.
 - An agent's own charter may be narrower.
 
+### Testing (never ask a person to test by hand)
+
+Don't ask anyone to sign in, click through the Console, or try a change on the
+live site, and don't write a checklist that does.
+
+- Prove user flows with the
+  [console journeys](https://github.com/wazootech/wazoo-console/tree/main/journeys).
+  They run the Console and both APIs together, with stand-ins for every outside
+  service and no account.
+- A flow no journey covers is a missing test. Write it, and link the passing run
+  as evidence.
+- If something can't be simulated, say what is unproven and what could go wrong,
+  then keep going.
+- A sign-in is a last resort: one-time setup, an expired credential, or a
+  provider's own screen that nothing can stand in for. Say why.
+
 ### Cross-repo changes (read before opening a PR that others depend on)
 
 Green CI covers one repo, not production. Before changing an OpenAPI schema,
