@@ -6,8 +6,8 @@ This workspace federates Wazoo repositories under `repos/`, listed in
 ## Routing
 
 - Read a child repo's `AGENTS.md` or `README.md` before working in it.
-- [`memory`](https://github.com/wazootech/memory) records what Wazoo knows and
-  why. GitHub issues, pull requests, and boards hold work state.
+- [`brain.wazoo.dev`](https://github.com/wazootech/brain.wazoo.dev) (private)
+  records what Wazoo knows and why. GitHub issues, pull requests, and boards hold work state.
 - [`wspace`](https://github.com/wazootech/workspace-cli#readme): start every
   session with `wspace update`, so checkouts and `wstack` skills are current,
   then `wspace check --json`. Run the check again at the end. For each DIRTY
@@ -37,13 +37,13 @@ doesn't list the skill, read `repos/wstack/skills/<name>/SKILL.md`.
 Each fact has one owner; others link to it. Take the first that applies:
 
 1. Sensitive, a playbook for running the company, company facts, brand or
-   positioning: [`ops`](https://github.com/wazootech/ops) (private).
+   positioning: [`brain.wazoo.dev`](https://github.com/wazootech/brain.wazoo.dev) (private).
 1. An agent would get it wrong without it: here, or that repo's `AGENTS.md`.
 1. A newcomer needs it (roster, charters, onboarding, norms):
    [`company`](https://github.com/wazootech/company).
 1. About one product: that product's repository.
-1. A post or its calendar: `gtm`.
-1. A lasting decision with a reason: `ops`.
+1. A post or its calendar, a meeting note, or a lasting decision with a reason:
+   `brain.wazoo.dev`.
 
 A pull request that renames or moves something searches the organization for
 the old name.
@@ -97,7 +97,7 @@ Green CI covers one repo, not production. Before changing an OpenAPI schema,
 published client types, a route contract, or a shared identifier:
 
 - List downstream dependents and the merge order in the PR body. Find them in
-  the [Dependency Map](https://github.com/wazootech/ops/blob/main/wiki/Dependency_Map.md)
+  the [Dependency Map](https://github.com/wazootech/brain.wazoo.dev/blob/main/wiki/Dependency_Map.md)
   and, for Worlds storage,
   [where a change lands](https://github.com/wazootech/worlds-sdk-ts/blob/main/ARCHITECTURE.md#where-a-change-lands).
 - Say what you could not observe, and which gate would have caught it.

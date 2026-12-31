@@ -21,7 +21,7 @@
     "wazoo.dev",
     "wtop",
     "wboard",
-    "memory",
+    "brain.wazoo.dev",
     "wiki",
     "wiki-templates",
     "wiki-desktop",
@@ -44,8 +44,6 @@
     "googly",
     "outpost",
     "company",
-    "gtm",
-    "ops",
     "agents-md",
     "wazootech"
   ]
