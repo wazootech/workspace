@@ -22,21 +22,12 @@ jobs:
           { n++ }
           END { print n + 0 }
           AWK
-          # Files that were over the limit when it was enforced, each with its line count
-          # as a ceiling (split pending, wazootech/workspace#50). This list only shrinks.
-          cat > "$RUNNER_TEMP/allow" <<'ALLOW'
-          ALLOW
           fail=0
           while read -r f; do
             n=$(awk -f "$RUNNER_TEMP/count.awk" "$f")
             case "$f" in *.test.*|*.spec.*|*_test.*|*/tests/*|tests/*|*/test/*|test/*) max=300 ;; *) max=120 ;; esac
             if [ "$n" -le "$max" ]; then continue; fi
-            cap=$(awk -v f="$f" '$1 == f { print $2 }' "$RUNNER_TEMP/allow")
-            if [ -n "$cap" ] && [ "$n" -le "$cap" ]; then
-              echo "allowlisted: $f ($n lines, ceiling $cap)"
-              continue
-            fi
-            echo "::error file=$f::$n lines of code (limit $max${cap:+, ceiling $cap})"
+            echo "::error file=$f::$n lines of code (limit $max)"
             echo "- \`$f\`: $n (limit $max)" >> "$GITHUB_STEP_SUMMARY"
             fail=1
           done < <(git ls-files '*.ts' '*.tsx' '*.js' '*.mjs' | grep -vE '(^|/)(node_modules|dist|generated|fixtures|\.next)/|\.d\.ts$|\.gen\.|openapi|snapshot|schema')

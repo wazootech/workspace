@@ -1,6 +1,5 @@
-# Local Codex and dev artifacts.
-/.codex/*
-!/.codex/config.toml
+# Local agent tool state.
+/.codex/
 .codex-*.log
 .env*
 /secrets/
@@ -11,15 +10,9 @@
 # Temp files.
 /tmp/
 /scratch/
-/prior-art/
-/parity_*.txt
 
-# Local app data and scratch tooling.
-/.freebuff/
-/.opencode/
+# Local app data.
 /.wrangler/
-/audit-wazoo-terminology.py
-/REPO-MAP.md
 
 # Local rule-friction log (linked from the root workspace AGENTS.md).
 /docs/
