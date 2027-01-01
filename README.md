@@ -1,19 +1,13 @@
 # Wazoo workspace harness
 
-Canonical launchpoint for local Wazoo development. Each child directory under
-`repos/` is an independent Git repository listed in `workspace.json`. Not a
-monorepo. No Git submodules.
-
-The workspace root is the canonical checkout of this harness. Child repositories
-under `repos/` are independent project checkouts managed by the manifest.
-
-Workspace management tasks delegate to the published
-[`@wazootech/workspace`](https://www.npmjs.com/package/@wazootech/workspace) package.
+Local Wazoo development starts here. This is not a monorepo and has no Git
+submodules: each directory under `repos/` is its own repository, listed in
+`workspace.json` and managed with
+[`@wazootech/workspace`](https://npmx.dev/package/@wazootech/workspace).
 
 ## Install
 
-`bun install` is enough for the commands below. To use `wspace` anywhere, install
-it with one of these:
+Install `wspace` with one of these:
 
 ```sh
 npm install -g @wazootech/workspace
@@ -23,30 +17,16 @@ deno install -g -A --name wspace npm:@wazootech/workspace
 
 Use the full package name: `wspace` on npm is someone else's package.
 
-On Windows, run `bun install --os '*'` instead. `@posthog/coherence` lists only
-macOS and Linux, so a plain install skips it.
-
-Coherence checks the specs (`*.spec.md`) against the code. Nothing runs it on
-its own: no hooks, no CI job. Run it when a change touches what a spec covers:
-
-```sh
-bunx coherence spec --check
-bunx coherence run
-```
-
 ## Commands
 
 ```sh
-bun install
-bun run workspace:validate
-bun run workspace:check
-bun run workspace:install
-bun run workspace:update
+wspace install   # clone the repositories in workspace.json
+wspace update    # update the checkouts
+wspace check     # report their state
 ```
 
-`wspace init` scaffolds a brand-new workspace in an empty directory;
-`workspace:install` clones the repositories listed in `workspace.json`. Some of them are private, so without organization access the install is
-partial.
+Some repositories are private, so without organization access the install is
+partial. To work on the harness itself, run `bun install`, then `bun run ci`.
 
 ## Security
 

@@ -5,11 +5,7 @@
   "description": "Wazoo workspace harness: manifest tasks.",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "workspace:check": "wspace check",
-    "workspace:install": "wspace install",
-    "workspace:update": "wspace update",
     "workspace:validate": "wspace validate",
-    "workspace:bootstrap": "bun run workspace:install",
     "npm:first-publish": "bun scripts/npm-first-publish.ts",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
@@ -19,7 +15,6 @@
     "ci": "bun run fmt:check && bun run lint && bun run check && bun run workspace:validate && bun run test"
   },
   "devDependencies": {
-    "@posthog/coherence": "^1.18.0",
     "@types/node": "^22.10.0",
     "@wazootech/workspace": "0.8.5",
     "oxlint": "1.95.0"
